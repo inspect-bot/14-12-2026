@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoodMore | Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+--navy:#10283f;--navy2:#183c59;--blue:#286f9e;
+--teal:#16a39b;--ink:#203243;--muted:#718293;
+--line:#e4ebf1;--bg:#f4f7fa;--red:#dc5454;--green:#15966e
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#10283f,#1d4c6a)}
+.login-card{width:100%;max-width:420px;background:white;padding:35px;border-radius:20px;box-shadow:0 20px 60px #0003}
+.logo{display:flex;align-items:center;gap:12px;margin-bottom:30px}
+.logo-icon{width:46px;height:46px;background:var(--teal);border-radius:13px;display:grid;place-items:center;color:white;font-size:23px}
+.logo strong{font-family:"Space Grotesk";font-size:19px;color:var(--navy)}
+.logo small{display:block;font-size:10px;letter-spacing:2px;color:var(--muted)}
+.login-card h2{font-size:25px;margin:0 0 8px}
+.sub{color:var(--muted);font-size:13px;margin-bottom:25px}
+
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12px;font-weight:700;margin-bottom:8px}
+.field input,.field select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:9px;outline:none;background:white;color:var(--ink)}
+.field input:focus,.field select:focus{border-color:var(--teal);box-shadow:0 0 0 3px #16a39b18}
+.btn{border:0;padding:13px 18px;border-radius:9px;font-weight:700}
+.btn-primary{background:var(--teal);color:white}
+.btn-primary:hover{background:#118b84}
+.btn-dark{background:var(--navy);color:white}
+.btn-light{background:#edf3f7;color:var(--navy)}
+.btn-block{width:100%}
+.message{font-size:13px;margin-top:13px;line-height:1.5}
+.error{color:var(--red)}
+.success{color:var(--green)}
+
+.app{min-height:100vh;display:flex}
+.sidebar{width:255px;background:var(--navy);color:white;padding:25px 17px;display:flex;flex-direction:column;flex-shrink:0}
+.sidebar .logo strong{color:white}
+.sidebar .logo small{color:#9db1c1}
+.nav-label{font-size:10px;letter-spacing:1.5px;color:#8ca4b7;margin:28px 12px 12px;font-weight:700}
+.nav-btn{border:0;background:transparent;color:#c2d1dc;width:100%;padding:13px 14px;border-radius:9px;display:flex;align-items:center;gap:12px;text-align:left;font-weight:600;font-size:13px;margin-bottom:5px}
+.nav-btn:hover,.nav-btn.active{background:#ffffff18;color:white}
+.nav-icon{font-size:18px;width:22px}
+.sidebar-bottom{margin-top:auto}
+.admin-mini{border-top:1px solid #ffffff25;padding-top:18px;margin-top:20px}
+.admin-mini strong{font-size:13px;display:block}
+.admin-mini small{color:#9db1c1;font-size:11px}
+
+.main{flex:1;min-width:0}
+.topbar{height:75px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px}
+.topbar h3{margin:0;font-size:16px}
+.top-right{display:flex;align-items:center;gap:12px}
+.admin-avatar{width:38px;height:38px;border-radius:50%;background:#dff5f2;color:#087e77;display:grid;place-items:center;font-weight:800}
+.content{padding:30px;max-width:1250px;margin:auto}
+.welcome{background:linear-gradient(110deg,#10283f,#205676);color:white;border-radius:17px;padding:27px 30px;margin-bottom:25px}
+.welcome small{color:#a8c7d7;font-size:11px;letter-spacing:1.5px}
+.welcome h1{font-family:"Space Grotesk";margin:10px 0 7px;font-size:27px}
+.welcome p{color:#c4d7e2;font-size:13px;margin:0}
+.section{display:none}
+.section.active{display:block}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:20px}
+.section-head h2{font-size:21px;margin:0}
+.section-head p{font-size:12px;color:var(--muted);margin:6px 0 0}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:23px;margin-bottom:20px;box-shadow:0 4px 15px #1c344408}
+.card h3{font-size:15px;margin-bottom:20px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.info{background:#eef8f7;color:#26766f;border-radius:9px;padding:12px 14px;font-size:12px;line-height:1.6;margin-bottom:18px}
+.status{padding:6px 10px;border-radius:20px;background:#e8f7f1;color:#12845f;font-size:11px;font-weight:700}
+.mobile-menu{display:none}
+
+/* SURVEYOR DETAILS DIALOG */
+.modal{position:fixed;inset:0;background:#10283f99;display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
+.modal-box{background:white;width:100%;max-width:520px;max-height:90vh;overflow:auto;border-radius:18px;padding:26px;box-shadow:0 25px 70px #0004}
+.modal-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.modal-avatar{width:50px;height:50px;border-radius:50%;background:#dff5f2;color:#087e77;display:grid;place-items:center;font-weight:800;font-size:20px;flex-shrink:0}
+.modal-head h3{margin:0;font-size:18px}
+.modal-head small{color:var(--muted);font-size:12px}
+.detail-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
+.detail-row span:first-child{color:var(--muted);font-weight:600}
+.detail-row span:last-child{font-weight:600;text-align:right;word-break:break-word}
+.badge{display:inline-block;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.badge.ok{background:#e8f7f1;color:#12845f}
+.badge.no{background:#fdeaea;color:#c13b3b}
+.modal h4{font-size:13px;margin:20px 0 10px}
+.job-card{border:1px solid var(--line);border-radius:11px;padding:12px 14px;margin-bottom:10px;font-size:12px;line-height:1.7;background:#f9fbfc}
+.job-card strong{font-size:13px;color:var(--navy)}
+.empty-note{font-size:12px;color:var(--muted);background:#f4f7fa;padding:12px;border-radius:9px}
+
+@media print{body *{visibility:hidden}#reportOut,#reportOut *{visibility:visible}#reportOut{position:absolute;left:0;top:0;width:100%;border:0;box-shadow:none}}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin:10px 0}.shots figure{margin:0}.shots img{width:100%;height:150px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}.shots figcaption{font-size:11px;color:var(--muted);margin-top:3px}
+.rep h2{margin:0 0 4px;font-size:20px;color:var(--navy)}
+.rep h4{margin:22px 0 8px;font-size:13px;color:var(--blue);border-bottom:1px solid var(--line);padding-bottom:5px}
+.rep table td:first-child{width:35%;color:var(--muted);font-weight:600}
+.rep .hist td:first-child{width:auto}
+.inline{display:flex;gap:8px}.inline input{flex:1}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;color:var(--muted);font-size:11px;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td small{color:var(--muted)}
+.btn-sm{padding:7px 11px;font-size:11px;margin:2px}
+.cred{background:#f4f9fc;border:1px dashed #9cc5da;border-radius:10px;padding:14px;margin-top:16px;font-size:12px}
+.cred pre{white-space:pre-wrap;font:12px/1.6 Inter,sans-serif;margin:8px 0}
+@media(max-width:800px){
+.sidebar{position:fixed;left:-270px;top:0;bottom:0;z-index:20;transition:.25s}
+.sidebar.open{left:0}
+.mobile-menu{display:block}
+.topbar{padding:0 16px}
+.content{padding:18px}
+.grid-2{grid-template-columns:1fr}
+.welcome{padding:22px}
+.welcome h1{font-size:22px}
+}
+@media(max-width:480px){
+.login-card{padding:25px}
+.card{padding:17px}
+.section-head{align-items:flex-start;flex-direction:column}
+.form-actions{flex-direction:column}
+.form-actions button{width:100%}
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage" class="login-wrap">
+<div class="login-card">
+<div class="logo">
+<div class="logo-icon">⚓</div>
+<div><strong>GOODMORE</strong><small>MARITIME SERVICES</small></div>
+</div>
+<h2>Admin Login</h2>
+<p class="sub">Sign in to access your administration dashboard.</p>
+<form id="loginForm">
+<div class="field">
+<label>Email Address</label>
+<input id="loginEmail" type="email" placeholder="Enter admin email" required>
+</div>
+<div class="field">
+<label>Password</label>
+<input id="loginPassword" type="password" placeholder="Enter password" required>
+</div>
+<button class="btn btn-primary btn-block" id="loginBtn" type="submit">Sign In</button>
+<div id="loginMessage" class="message"></div>
+</form>
+</div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboardPage" class="app hidden">
+<aside class="sidebar" id="sidebar">
+<div class="logo">
+<div class="logo-icon">⚓</div>
+<div><strong>GOODMORE</strong><small>ADMIN PANEL</small></div>
+</div>
+
+<div class="nav-label">MAIN MENU</div>
+<button class="nav-btn active" data-section="home"><span class="nav-icon">▦</span>Dashboard</button>
+<button class="nav-btn" data-section="create"><span class="nav-icon">＋</span>Create Surveyor</button>
+<button class="nav-btn" data-section="assign"><span class="nav-icon">▤</span>Assign Task</button>
+<button class="nav-btn" data-section="surveyors"><span class="nav-icon">☰</span>Registered Surveyors</button>
+<button class="nav-btn" data-section="reports"><span class="nav-icon">▥</span>Ship Report</button>
+
+<div class="sidebar-bottom">
+<button class="nav-btn" id="logoutBtn"><span class="nav-icon">↪</span>Logout</button>
+<div class="admin-mini">
+<strong id="sidebarAdminName">Loading...</strong>
+<small id="sidebarAdminEmail">Loading...</small>
+</div>
+</div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+<div class="top-right">
+<button class="btn btn-light mobile-menu" id="menuBtn">☰</button>
+<h3 id="pageTitle">Dashboard</h3>
+</div>
+<div class="top-right">
+<span id="topAdminName" style="font-size:12px;font-weight:700">Loading...</span>
+<div class="admin-avatar" id="adminAvatar">A</div>
+</div>
+</header>
+
+<div class="content">
+
+<section class="section active" id="homeSection">
+<div class="welcome">
+<small>GOODMORE MARITIME ADMINISTRATION</small>
+<h1>Welcome, <span id="welcomeName">Admin</span></h1>
+<p>Manage surveyor accounts and ship assignments from one place.</p>
+</div>
+<div class="card">
+<h3>Administration Overview</h3>
+<div class="grid-2">
+<div class="info"><strong>Admin Account</strong><br><span id="homeAdminEmail"></span></div>
+<div class="info"><strong>Account Role</strong><br><span id="homeAdminRole"></span></div>
+</div>
+</div>
+<div class="card">
+<h3>Quick Actions</h3>
+<div class="grid-2">
+<button class="btn btn-primary" data-go="create">＋ Create New Surveyor</button>
+<button class="btn btn-dark" data-go="assign">▤ Assign Ship Task</button>
+</div>
+</div>
+</section>
+
+<section class="section" id="createSection">
+<div class="section-head">
+<div><h2>Create New Surveyor Account</h2><p>Create a Firebase login and surveyor profile.</p></div>
+<span class="status">NEW ACCOUNT</span>
+</div>
+<div class="card">
+<h3>Surveyor Information</h3>
+<div class="info">Creates the web login (Firebase Authentication), the Surveyor App login (Users collection with this password) and the surveyorRegistration profile. The surveyor can change the password later inside the app.</div>
+<form id="createForm">
+<div class="grid-2">
+<div class="field"><label>Full Name *</label><input id="surveyorName" required placeholder="Enter full name"></div>
+<div class="field"><label>Email Address *</label><input id="surveyorEmail" type="email" required placeholder="Enter email"></div>
+<div class="field"><label>Mobile Number</label><input id="surveyorPhone" type="tel" placeholder="Enter mobile number"></div>
+<div class="field"><label>Login Password (assigned by admin) *</label><div class="inline"><input id="surveyorPassword" type="text" minlength="6" required placeholder="Minimum 6 characters"><button type="button" class="btn btn-light" id="genPwdBtn">Generate</button></div></div>
+</div>
+<div class="form-actions">
+<button type="reset" class="btn btn-light">Clear</button>
+<button type="submit" class="btn btn-primary" id="createBtn">Create Surveyor Account</button>
+</div>
+<div id="createMessage" class="message"></div>
+<div id="createCred" class="cred hidden"></div>
+</form>
+</div>
+</section>
+
+<section class="section" id="surveyorsSection">
+<div class="section-head">
+<div><h2>Registered Surveyors</h2><p>Everyone who registered, with verification, app login and assignments.</p></div>
+<span class="status" id="surveyorCount">0</span>
+</div>
+<div class="card">
+<div class="field"><input id="surveyorSearch" placeholder="Search by name, email or mobile"></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Surveyor</th><th>Contact</th><th>Email</th><th>Mobile</th><th>Status</th><th>App Login</th><th>Ships</th><th></th></tr></thead>
+<tbody id="surveyorRows"></tbody>
+</table></div>
+</div>
+</section>
+
+<section class="section" id="reportsSection">
+<div class="section-head">
+<div><h2>Ship Survey Report</h2><p>Select a ship to generate its survey and assignment report.</p></div>
+<span class="status">REPORT</span>
+</div>
+<div class="card">
+<div class="field"><label>Select Ship *</label><select id="reportShip"><option value="">Loading ships...</option></select></div>
+<div class="form-actions" style="justify-content:flex-start">
+<button type="button" class="btn btn-primary" id="reportBtn">Generate Report</button>
+<button type="button" class="btn btn-dark" id="reportPrint">Print / Save PDF</button>
+</div>
+<div id="reportMessage" class="message"></div>
+</div>
+<div class="card rep hidden" id="reportOut"></div>
+</section>
+
+<section class="section" id="assignSection">
+<div class="section-head">
+<div><h2>Assign Task to Surveyor</h2><p>Select an existing ship and surveyor from Firebase.</p></div>
+<span class="status">SHIP ALLOCATION</span>
+</div>
+<div class="card">
+<h3>Assignment Details</h3>
+<form id="assignForm">
+<div class="field">
+<label>Select Ship *</label>
+<select id="shipSelect" required><option value="">Loading ships...</option></select>
+</div>
+<div class="field">
+<label>Select Surveyor *</label>
+<select id="surveyorSelect" required><option value="">Loading surveyors...</option></select>
+</div>
+<div class="grid-2">
+<div class="field"><label>Assigned Date * (today by default)</label><input type="date" id="assignedDate" required></div>
+<div class="field"><label>Start Date *</label><input type="date" id="startDate" required></div>
+<div class="field"><label>End Date *</label><input type="date" id="endDate" required></div>
+</div>
+<div id="shipInfo" class="info hidden"></div>
+<div class="form-actions">
+<button type="reset" class="btn btn-light">Clear</button>
+<button type="submit" class="btn btn-primary" id="assignBtn">Save Assignment</button>
+</div>
+<div id="assignMessage" class="message"></div>
+</form>
+</div>
+</section>
+
+</div>
+</main>
+</div>
+
+<!-- SURVEYOR DETAILS DIALOG -->
+<div id="surveyorModal" class="modal hidden">
+<div class="modal-box">
+<div class="modal-head">
+<div class="modal-avatar" id="mAvatar">S</div>
+<div><h3 id="mName"></h3><small>Surveyor Profile</small></div>
+</div>
+
+<div class="detail-row"><span>Email</span><span id="mEmail"></span></div>
+<div class="detail-row"><span>Email Verified</span><span id="mEmailVer"></span></div>
+<div class="detail-row"><span>Mobile</span><span id="mPhone"></span></div>
+<div class="detail-row"><span>Mobile Verified</span><span id="mPhoneVer"></span></div>
+<div class="detail-row"><span>Registration Status</span><span id="mStatus"></span></div>
+<div class="detail-row"><span>Location</span><span id="mLoc"></span></div>
+<div class="detail-row"><span>Registered On</span><span id="mDate"></span></div>
+<div class="detail-row"><span>Surveyor App Login</span><span id="mLogin"></span></div>
+
+<h4>Assigned Ships / Jobs</h4>
+<div id="mJobs"></div>
+
+<div class="form-actions">
+<button type="button" class="btn btn-light" id="modalDel" style="color:var(--red)">Delete Surveyor</button>
+<button type="button" class="btn btn-dark" id="modalPwd">Set / Change Login Password</button>
+<button type="button" class="btn btn-primary" id="modalClose">OK</button>
+</div>
+</div>
+</div>
+
+<!-- PASSWORD DIALOG -->
+<div id="pwdModal" class="modal hidden">
+<div class="modal-box">
+<h3 style="margin-top:0">Set Surveyor Login Password</h3>
+<div class="info">The surveyor logs in to the Surveyor app with this email and password, and can change it later inside the app.</div>
+<div class="field"><label>Login (Email)</label><input id="pwdEmail" readonly></div>
+<div class="field"><label>New Password *</label><div class="inline"><input id="pwdValue" type="text" placeholder="Minimum 6 characters"><button type="button" class="btn btn-light" id="pwdGen">Generate</button></div></div>
+<div id="pwdMessage" class="message"></div>
+<div id="pwdCred" class="cred hidden"></div>
+<div class="form-actions">
+<button type="button" class="btn btn-light" id="pwdClose">Close</button>
+<button type="button" class="btn btn-primary" id="pwdSave">Save Password</button>
+</div>
+</div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+
+<script>
+/* FIREBASE CONFIG - SAME PROJECT */
+const firebaseConfig={
+apiKey:"AIzaSyB0JQmRoFa1XJyB4qHls6tntZ8xfLalyAw",
+authDomain:"goodmore-mari-time.firebaseapp.com",
+projectId:"goodmore-mari-time",
+storageBucket:"goodmore-mari-time.firebasestorage.app",
+messagingSenderId:"616356555440",
+appId:"1:616356555440:web:12d8197bf77bc527002975",
+measurementId:"G-XDYWF9RX5Q"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db=firebase.firestore();
+
+const USERS="Users";
+const REGISTRATION="surveyorRegistration";
+const SHIPS="ships_Regiter";
+
+const secondaryApp=firebase.initializeApp(firebaseConfig,"SurveyorAccountCreator");
+const secondaryAuth=secondaryApp.auth();
+
+let currentAdmin=null;
+let shipsCache=[];
+let surveyorsCache=[];
+let usersMap={};
+let modalUid=null;
+let pwdUid=null;
+let lastCred=null;
+
+const $=id=>document.getElementById(id);
+
+function showMessage(id,message,type="error"){
+const el=$(id);
+el.textContent=message;
+el.className="message "+type;
+}
+function setLoading(button,loading,text){
+button.disabled=loading;
+button.textContent=loading?"Please wait...":text;
+}
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+})[c]);
+}
+function formatDate(date){
+if(!date)return "";
+return new Date(date+"T00:00:00").toLocaleDateString("en-GB",{
+day:"2-digit",month:"short",year:"numeric"
+});
+}
+function verifiedBadge(value){
+return value===true
+?'<span class="badge ok">✔ Verified</span>'
+:'<span class="badge no">✖ Not Verified</span>';
+}
+
+/* ADMIN LOGIN - FIRESTORE EMAIL/PASSWORD */
+$("loginForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const btn=$("loginBtn");
+setLoading(btn,true,"Sign In");
+showMessage("loginMessage","");
+
+try{
+const email=$("loginEmail").value.trim().toLowerCase();
+const password=$("loginPassword").value;
+
+const snapshot=await db.collection(USERS)
+.where("email","==",email)
+.where("password","==",password)
+.get();
+
+if(snapshot.empty)throw new Error("Invalid email or password.");
+
+let adminData=null;
+let adminId=null;
+
+snapshot.forEach(doc=>{
+const data=doc.data();
+if(String(data.role||"").trim().toLowerCase()==="admin"){
+adminData=data;
+adminId=doc.id;
+}
+});
+
+if(!adminData)throw new Error("Admin access denied.");
+
+currentAdmin={
+uid:adminId,
+email:adminData.email,
+username:adminData.username||adminData.fullName||"Admin",
+phone:adminData.phone||"",
+role:adminData.role
+};
+
+await showDashboard();
+
+}catch(error){
+console.error(error);
+showMessage("loginMessage",error.message);
+}finally{
+setLoading(btn,false,"Sign In");
+}
+});
+
+/* SHOW DASHBOARD */
+async function showDashboard(){
+const name=currentAdmin.username||"Admin";
+$("loginPage").classList.add("hidden");
+$("dashboardPage").classList.remove("hidden");
+
+$("welcomeName").textContent=name;
+$("sidebarAdminName").textContent=name;
+$("sidebarAdminEmail").textContent=currentAdmin.email||"";
+$("topAdminName").textContent=name;
+$("adminAvatar").textContent=name.charAt(0).toUpperCase();
+$("homeAdminEmail").textContent=currentAdmin.email||"";
+$("homeAdminRole").textContent=currentAdmin.role||"Admin";
+
+await Promise.all([loadShips(),loadSurveyors()]);
+renderSurveyorTable();
+fillReportShips();
+}
+
+/* NAVIGATION */
+function openSection(section){
+document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+document.querySelectorAll(".nav-btn[data-section]").forEach(b=>b.classList.remove("active"));
+$(section+"Section").classList.add("active");
+const button=document.querySelector('[data-section="'+section+'"]');
+if(button)button.classList.add("active");
+$("pageTitle").textContent={
+home:"Dashboard",create:"Create Surveyor Account",assign:"Assign Task",surveyors:"Registered Surveyors",reports:"Ship Report"
+}[section]||"Dashboard";
+$("sidebar").classList.remove("open");
+}
+document.querySelectorAll(".nav-btn[data-section]").forEach(btn=>{
+btn.addEventListener("click",()=>openSection(btn.dataset.section));
+});
+document.querySelectorAll("[data-go]").forEach(btn=>{
+btn.addEventListener("click",()=>openSection(btn.dataset.go));
+});
+$("menuBtn").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
+
+/* LOAD SHIPS */
+async function loadShips(){
+const select=$("shipSelect");
+const previous=select.value;
+select.innerHTML='<option value="">Loading ships...</option>';
+
+try{
+const snapshot=await db.collection(SHIPS).get();
+shipsCache=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}));
+
+select.innerHTML='<option value="">Select a ship</option>';
+shipsCache.forEach(ship=>{
+const option=document.createElement("option");
+option.value=ship.id;
+option.textContent=(ship.shipName||"Unnamed Ship")+
+(ship.imoNumber?" | IMO: "+ship.imoNumber:"");
+select.appendChild(option);
+});
+if(!shipsCache.length)select.innerHTML='<option value="">No ships found</option>';
+else if(previous)select.value=previous;
+
+}catch(error){
+console.error("Ship loading error:",error);
+select.innerHTML='<option value="">Unable to load ships</option>';
+showMessage("assignMessage","Ship loading failed: "+error.message);
+}
+}
+
+/* LOAD SURVEYORS - Root: fullName, email, mobile, emailVerified, mobileVerified
+   Nested: data.personal.full_name/email/mobile */
+async function loadSurveyors(){
+const select=$("surveyorSelect");
+select.innerHTML='<option value="">Loading surveyors...</option>';
+
+try{
+usersMap={};
+try{
+const us=await db.collection(USERS).where("role","==","Surveyor").get();
+us.forEach(d=>{usersMap[d.id]=d.data()});
+}catch(e){console.warn("Users load error:",e)}
+const snapshot=await db.collection(REGISTRATION).get();
+surveyorsCache=[];
+
+snapshot.forEach(doc=>{
+const root=doc.data();
+const personal=(root.data&&root.data.personal)||{};
+
+surveyorsCache.push({
+uid:root.uid||doc.id,
+name:root.fullName||personal.full_name||personal.fullName||personal.name||"Unnamed Surveyor",
+email:root.email||personal.email||"",
+phone:root.mobile||personal.mobile||personal.personal_mobile||"",
+emailVerified:root.emailVerified===true,
+mobileVerified:root.mobileVerified===true,
+status:root.status||"",
+city:root.currentCity||personal.current_city||"",
+country:root.residenceCountry||personal.residence_country||"",
+registeredOn:(root.submittedAt&&root.submittedAt.toDate)?root.submittedAt.toDate().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}):"",
+hasLogin:!!(usersMap[root.uid||doc.id]&&usersMap[root.uid||doc.id].password)
+});
+});
+
+surveyorsCache.sort((a,b)=>a.name.localeCompare(b.name));
+renderSurveyorTable();
+
+select.innerHTML='<option value="">Select a surveyor</option>';
+
+/* dropdown shows FULL NAME only */
+surveyorsCache.forEach(surveyor=>{
+const option=document.createElement("option");
+option.value=surveyor.uid;
+option.textContent=surveyor.name;
+select.appendChild(option);
+});
+
+if(!surveyorsCache.length){
+select.innerHTML='<option value="">No surveyors found</option>';
+}
+
+}catch(error){
+console.error("Surveyor loading error:",error);
+select.innerHTML='<option value="">Unable to load surveyors</option>';
+showMessage("assignMessage","Surveyor loading failed: "+error.message);
+}
+}
+
+/* SURVEYOR DETAILS DIALOG */
+function openSurveyorModal(uid){
+const s=surveyorsCache.find(x=>x.uid===uid);
+if(!s)return;
+
+$("mAvatar").textContent=(s.name||"S").charAt(0).toUpperCase();
+$("mName").textContent=s.name;
+$("mEmail").textContent=s.email||"N/A";
+$("mPhone").textContent=s.phone||"N/A";
+$("mEmailVer").innerHTML=verifiedBadge(s.emailVerified);
+$("mPhoneVer").innerHTML=verifiedBadge(s.mobileVerified);
+$("mStatus").textContent=s.status||"N/A";
+$("mLoc").textContent=[s.city,s.country].filter(Boolean).join(", ")||"N/A";
+$("mDate").textContent=s.registeredOn||"N/A";
+$("mLogin").innerHTML=s.hasLogin?'<span class="badge ok">Password set</span>':'<span class="badge no">Not set</span>';
+modalUid=uid;
+
+const jobs=shipsCache.filter(sh=>sh.surveyorId===uid);
+$("mJobs").innerHTML=jobs.length?jobs.map(sh=>
+'<div class="job-card"><strong>'+escapeHTML(sh.shipName||"Unnamed Ship")+'</strong><br>'+
+'<b>IMO:</b> '+escapeHTML(sh.imoNumber||"N/A")+'<br>'+
+'<b>Flag:</b> '+escapeHTML(sh.flagState||"N/A")+'<br>'+
+'<b>Job:</b> '+escapeHTML(sh.jobType||sh.surveyType||sh.task||sh.shipType||"N/A")+'<br>'+
+'<b>Assigned:</b> '+escapeHTML(sh.assignedDate||"N/A")+'<br>'+
+'<b>Period:</b> '+escapeHTML(sh.startDate||"N/A")+' → '+escapeHTML(sh.endDate||"N/A")+
+'<br><button type="button" class="btn btn-light btn-sm" style="color:var(--red)" data-unassign="'+escapeHTML(sh.id)+'">Remove from this ship</button></div>').join(""):
+'<div class="empty-note">No ship assigned to this surveyor yet.</div>';
+
+$("surveyorModal").classList.remove("hidden");
+}
+function closeSurveyorModal(){$("surveyorModal").classList.add("hidden")}
+
+$("surveyorSelect").addEventListener("change",()=>{
+const uid=$("surveyorSelect").value;
+if(uid)openSurveyorModal(uid);
+});
+$("modalClose").addEventListener("click",closeSurveyorModal);
+$("surveyorModal").addEventListener("click",e=>{
+if(e.target.id==="surveyorModal")closeSurveyorModal();
+});
+
+/* CREATE SURVEYOR AUTH + FIRESTORE PROFILE */
+$("createForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const btn=$("createBtn");
+setLoading(btn,true,"Create Surveyor Account");
+showMessage("createMessage","");
+
+let createdUser=null;
+
+try{
+const name=$("surveyorName").value.trim();
+const email=$("surveyorEmail").value.trim().toLowerCase();
+const phone=$("surveyorPhone").value.trim();
+const password=$("surveyorPassword").value;
+
+if(password.length<6)throw new Error("Password must contain at least 6 characters.");
+
+const credential=await secondaryAuth.createUserWithEmailAndPassword(email,password);
+createdUser=credential.user;
+
+const uid=createdUser.uid;
+const now=firebase.firestore.FieldValue.serverTimestamp();
+const batch=db.batch();
+
+batch.set(db.collection(USERS).doc(uid),{
+uid,username:name,fullName:name,email,phone,role:"Surveyor",password,
+createdAt:now,updatedAt:now
+});
+
+batch.set(db.collection(REGISTRATION).doc(uid),{
+uid,email,fullName:name,mobile:phone,
+residenceCountry:"",currentCity:"",
+status:"Pending",emailVerified:false,mobileVerified:false,
+fileCount:0,submittedAt:now,updatedAt:now,
+data:{
+personal:{full_name:name,email,mobile:phone},
+education:{},training:{},experience:{},survey:{},
+accreditation:{},equipment:{},availability:{},declarations:{}
+}
+});
+
+await batch.commit();
+await secondaryAuth.signOut();
+
+showMessage("createMessage",
+"Surveyor account created. Send the login credentials below to the surveyor.",
+"success");
+
+showCredentials("createCred",name,email,phone,password);
+$("createForm").reset();
+await loadSurveyors();
+renderSurveyorTable();
+
+}catch(error){
+console.error("Create surveyor error:",error);
+if(createdUser){
+try{await createdUser.delete()}catch(cleanupError){
+console.error("Account cleanup error:",cleanupError);
+}
+}
+showMessage("createMessage",error.message);
+}finally{
+setLoading(btn,false,"Create Surveyor Account");
+}
+});
+
+/* SELECTED SHIP DETAILS */
+$("shipSelect").addEventListener("change",()=>{
+const ship=shipsCache.find(s=>s.id===$("shipSelect").value);
+const info=$("shipInfo");
+
+if(!ship){
+info.classList.add("hidden");
+return;
+}
+info.classList.remove("hidden");
+info.innerHTML=
+"<strong>Selected Ship:</strong> "+escapeHTML(ship.shipName||"N/A")+
+"<br><strong>IMO:</strong> "+escapeHTML(ship.imoNumber||"N/A")+
+"<br><strong>Ship Type:</strong> "+escapeHTML(ship.shipType||"N/A")+
+"<br><strong>Flag State:</strong> "+escapeHTML(ship.flagState||"N/A");
+});
+
+/* ASSIGN TASK */
+$("assignForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const btn=$("assignBtn");
+setLoading(btn,true,"Save Assignment");
+showMessage("assignMessage","");
+
+try{
+const shipId=$("shipSelect").value;
+const surveyorId=$("surveyorSelect").value;
+const assigned=$("assignedDate").value;
+const start=$("startDate").value;
+const end=$("endDate").value;
+
+if(!shipId||!surveyorId||!assigned||!start||!end){
+throw new Error("Please complete all required fields.");
+}
+if(end<start)throw new Error("End date cannot be before start date.");
+
+const surveyor=surveyorsCache.find(s=>s.uid===surveyorId);
+if(!surveyor)throw new Error("Selected surveyor not found.");
+
+const today=todayISO();
+const target=shipsCache.find(x=>x.id===shipId);
+if(target&&target.surveyorId&&target.surveyorId!==surveyorId&&shipEnd(target)&&shipEnd(target)>=today){
+throw new Error("This ship is already assigned to "+(target.surveyorName||"another surveyor")+" until "+(target.endDate||"")+". Remove that surveyor first.");
+}
+const clash=shipsCache.find(x=>x.id!==shipId&&x.surveyorId===surveyorId&&shipStart(x)&&shipEnd(x)&&start<=shipEnd(x)&&shipStart(x)<=end);
+if(clash){
+throw new Error(surveyor.name+" is already assigned to "+(clash.shipName||"another ship")+" ("+clash.startDate+" - "+clash.endDate+"). One surveyor cannot survey two ships at the same time.");
+}
+
+await db.collection(SHIPS).doc(shipId).update({
+surveyorId:surveyor.uid,
+surveyorName:surveyor.name,
+assignedDate:formatDate(assigned),
+startDate:formatDate(start),
+endDate:formatDate(end),
+assignedDateIso:assigned,
+startDateIso:start,
+endDateIso:end,
+endDateTs:firebase.firestore.Timestamp.fromDate(new Date(end+"T23:59:59")),
+assignmentHistory:firebase.firestore.FieldValue.arrayUnion({
+action:"Assigned",surveyorId:surveyor.uid,surveyorName:surveyor.name,
+startDate:formatDate(start),endDate:formatDate(end),on:new Date().toISOString()
+})
+});
+
+showMessage("assignMessage",
+"Task assigned successfully to "+surveyor.name+".","success");
+
+$("assignForm").reset();
+$("shipInfo").classList.add("hidden");
+await loadShips();
+
+}catch(error){
+console.error("Assignment error:",error);
+showMessage("assignMessage",error.message);
+}finally{
+setLoading(btn,false,"Save Assignment");
+}
+});
+
+/* DATE HELPERS */
+function toIso(v){
+if(!v)return "";
+if(/^\d{4}-\d{2}-\d{2}$/.test(v))return v;
+const d=new Date(v);
+if(isNaN(d))return "";
+return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+}
+function shipStart(x){return toIso(x.startDateIso||x.startDate)}
+function shipEnd(x){return toIso(x.endDateIso||x.endDate)}
+function assignStatus(x){
+if(!x.surveyorId)return "Not assigned";
+const t=todayISO(),a=shipStart(x),b=shipEnd(x);
+if(b&&b<t)return "Completed";
+if(a&&a>t)return "Upcoming";
+return "Ongoing";
+}
+
+/* REMOVE SURVEYOR FROM SHIP / DELETE SURVEYOR */
+function clearAssignmentFields(ship){
+const FV=firebase.firestore.FieldValue;
+return {
+surveyorId:FV.delete(),surveyorName:FV.delete(),assignedDate:FV.delete(),
+startDate:FV.delete(),endDate:FV.delete(),assignedDateIso:FV.delete(),
+startDateIso:FV.delete(),endDateIso:FV.delete(),endDateTs:FV.delete(),
+assignmentHistory:FV.arrayUnion({
+action:"Removed",surveyorId:ship.surveyorId||"",surveyorName:ship.surveyorName||"",
+startDate:ship.startDate||"",endDate:ship.endDate||"",on:new Date().toISOString()
+})
+};
+}
+async function unassignShip(shipId){
+const ship=shipsCache.find(x=>x.id===shipId);
+if(!ship)return;
+if(!confirm("Remove "+(ship.surveyorName||"surveyor")+" from "+(ship.shipName||"this ship")+"?"))return;
+try{
+await db.collection(SHIPS).doc(shipId).update(clearAssignmentFields(ship));
+const uid=modalUid;
+await loadShips();
+renderSurveyorTable();
+if(uid&&!$("surveyorModal").classList.contains("hidden"))openSurveyorModal(uid);
+}catch(err){alert("Remove failed: "+err.message)}
+}
+async function deleteSurveyor(uid){
+const sv=surveyorsCache.find(x=>x.uid===uid);
+if(!sv)return;
+const ships=shipsCache.filter(x=>x.surveyorId===uid);
+if(!confirm("Delete surveyor "+sv.name+"?\n\nThis removes the profile and app login"+(ships.length?" and unassigns "+ships.length+" ship(s)":"")+". This cannot be undone."))return;
+try{
+const batch=db.batch();
+ships.forEach(sh=>batch.update(db.collection(SHIPS).doc(sh.id),clearAssignmentFields(sh)));
+batch.delete(db.collection(USERS).doc(uid));
+batch.delete(db.collection(REGISTRATION).doc(uid));
+await batch.commit();
+$("surveyorModal").classList.add("hidden");
+await Promise.all([loadShips(),loadSurveyors()]);
+renderSurveyorTable();
+}catch(err){alert("Delete failed: "+err.message)}
+}
+$("mJobs").addEventListener("click",e=>{
+const b=e.target.closest("button[data-unassign]");
+if(b)unassignShip(b.dataset.unassign);
+});
+$("modalDel").addEventListener("click",()=>{if(modalUid)deleteSurveyor(modalUid)});
+
+/* SURVEY FINDINGS (completed_surveys, matched by IMO) */
+const SURVEYS="completed_surveys";
+function mediaOf(val,label,out){
+if(val==null)return;
+if(Array.isArray(val)){val.forEach(v=>mediaOf(v,label,out));return}
+if(typeof val==="object"){
+if(typeof val.url==="string"){out.push({label:val.name||label,src:val.url});return}
+Object.keys(val).forEach(k=>mediaOf(val[k],label?label+" - "+k:k,out));
+return;
+}
+if(typeof val!=="string"||!val.trim())return;
+const v=val.trim();
+if(/^data:image/i.test(v)||/^https?:\/\//i.test(v)){out.push({label,src:v});return}
+if(v.length>200&&/^(\/9j\/|iVBOR)/.test(v)){out.push({label,src:(v.startsWith("/9j/")?"data:image/jpeg;base64,":"data:image/png;base64,")+v});return}
+out.push({label,path:v});
+}
+async function resolveMedia(list){
+await Promise.all(list.map(async m=>{
+if(m.src||!m.path)return;
+try{m.src=await firebase.storage().ref(m.path).getDownloadURL()}catch(e){m.text=m.path}
+}));
+}
+function mediaHTML(list){
+if(!list.length)return '<div class="empty-note">No photos or attachments uploaded.</div>';
+const isImg=m=>m.src&&(/^data:image/.test(m.src)||/\.(jpe?g|png|gif|webp|bmp)(\?|$)/i.test(m.src)||/firebasestorage|alt=media/.test(m.src));
+const imgs=list.filter(isImg),others=list.filter(m=>!isImg(m));
+return (imgs.length?'<div class="shots">'+imgs.map(m=>'<figure><a href="'+escapeHTML(m.src)+'" target="_blank" rel="noopener"><img loading="lazy" src="'+escapeHTML(m.src)+'" alt=""></a><figcaption>'+escapeHTML(m.label)+'</figcaption></figure>').join("")+'</div>':"")+
+others.map(m=>'<div style="font-size:12px;margin-top:6px">'+escapeHTML(m.label)+': '+(m.src?'<a href="'+escapeHTML(m.src)+'" target="_blank" rel="noopener">Open file</a>':escapeHTML(m.text||m.path||""))+'</div>').join("");
+}
+async function listStorageMedia(ref,label,out,depth){
+const res=await ref.listAll();
+for(const it of res.items){
+try{out.push({label:(label?label+" - ":"")+it.name,src:await it.getDownloadURL()})}catch(e){console.warn("Photo url error",e)}
+}
+if(depth<3)for(const pre of res.prefixes)await listStorageMedia(pre,pre.name,out,depth+1);
+}
+async function surveySectionHTML(ship){
+const imo=String(ship.imoNumber||"").trim();
+let docs=[];
+try{
+if(imo)docs=(await db.collection(SURVEYS).where("imoNumber","==",imo).get()).docs;
+if(!docs.length&&ship.shipName)docs=(await db.collection(SURVEYS).where("shipName","==",ship.shipName).get()).docs;
+}catch(e){
+return '<h4>Survey Findings</h4><div class="empty-note">Could not load surveys: '+escapeHTML(e.message)+'</div>';
+}
+if(!docs.length)return '<h4>Survey Findings</h4><div class="empty-note">No survey found for this ship (IMO '+escapeHTML(imo||"N/A")+').</div>';
+let totA=0,totQ=0,doneM=0;
+const sumRows=docs.map(d=>{
+const x=d.data();
+const a=Number(x.answeredQuestions)||Object.keys(x.answers||{}).length;
+const t=Number(x.totalQuestions)||0;
+const complete=x.completed===true||String(x.status||"").toLowerCase()==="completed";
+totA+=a;totQ+=t;if(complete)doneM++;
+const pct=t?Math.min(100,Math.round(a/t*100)):0;
+return '<tr><td><b>'+escapeHTML(x.sectionName||d.id)+'</b></td>'+
+'<td>'+(complete?'<span class="badge ok">Completed</span>':'<span class="badge no">'+escapeHTML(x.status||"In progress")+'</span>')+'</td>'+
+'<td>'+a+' / '+(t||"?")+'</td>'+
+'<td><div style="background:#edf1f4;border-radius:8px;height:8px;min-width:90px"><div style="background:var(--teal);height:8px;border-radius:8px;width:'+pct+'%"></div></div><small>'+pct+'%</small></td>'+
+'<td>'+escapeHTML(x.completedDate||"")+'</td><td>'+escapeHTML(x.surveyorName||"")+'</td></tr>';
+}).join("");
+let out='<h4>Survey Progress - Modules</h4>'+
+'<div style="font-size:13px;margin-bottom:8px"><b>'+doneM+' of '+docs.length+'</b> module(s) completed &nbsp;|&nbsp; <b>'+totA+' / '+(totQ||"?")+'</b> questions answered</div>'+
+'<div class="table-wrap"><table class="hist"><tr><td><b>Module</b></td><td><b>Status</b></td><td><b>Answered</b></td><td><b>Progress</b></td><td><b>Completed On</b></td><td><b>Surveyor</b></td></tr>'+sumRows+'</table></div>';
+for(const d of docs){
+const x=d.data();
+const answers=x.answers||{};
+const keys=Object.keys(answers).sort((a,b)=>(parseInt(a)||0)-(parseInt(b)||0));
+const media=[];
+mediaOf(x.attachments,"",media);
+await resolveMedia(media);
+let storageNote="";
+try{
+await listStorageMedia(firebase.storage().ref(String(x.shipName||d.id)+"/"+String(x.sectionName||"")),"",media,0);
+media.sort((a,b)=>String(a.label).localeCompare(String(b.label),undefined,{numeric:true}));
+}catch(e){
+console.error("Storage list error:",e);
+storageNote='<div class="empty-note">Could not read photos from Storage: '+escapeHTML(e.message)+'</div>';
+}
+const remarks=(x.remarks&&typeof x.remarks==="object")?Object.entries(x.remarks).filter(r=>String(r[1]||"").trim()).map(r=>[r[0],String(r[1])]):[];
+out+='<h4>Survey Findings - '+escapeHTML(x.sectionName||d.id)+'</h4>'+
+rowsHTML([["Status",x.status||""],["Surveyor",x.surveyorName||""],["Completed On",x.completedDate||""],["Questions Answered",(x.answeredQuestions??"")+" / "+(x.totalQuestions??"")]])+
+'<div style="height:10px"></div>'+
+(keys.length?rowsHTML(keys.map(k=>[k,typeof answers[k]==="object"?JSON.stringify(answers[k]):String(answers[k])])):'<div class="empty-note">No answers recorded.</div>')+
+(remarks.length?'<div style="height:10px"></div><b style="font-size:12px">Remarks</b>'+rowsHTML(remarks):"")+
+'<div style="height:10px"></div><b style="font-size:12px">Photos & Attachments</b>'+mediaHTML(media)+storageNote;
+}
+return out;
+}
+
+/* SHIP REPORT */
+function fillReportShips(){
+const sel=$("reportShip"),prev=sel.value;
+sel.innerHTML='<option value="">Select a ship</option>'+shipsCache.map(x=>'<option value="'+escapeHTML(x.id)+'">'+escapeHTML((x.shipName||"Unnamed Ship")+(x.imoNumber?" | IMO: "+x.imoNumber:""))+'</option>').join("");
+if(prev)sel.value=prev;
+}
+function humanKey(k){
+const t=k.replace(/([A-Z])/g," $1").replace(/[_-]+/g," ").trim();
+return t.charAt(0).toUpperCase()+t.slice(1);
+}
+const HIDE_KEYS=["id","surveyorId","surveyorName","assignedDate","startDate","endDate","assignedDateIso","startDateIso","endDateIso","endDateTs","assignmentHistory"];
+function rowsHTML(pairs){
+return '<table>'+pairs.map(p=>'<tr><td>'+escapeHTML(p[0])+'</td><td>'+escapeHTML(p[1]===""||p[1]==null?"N/A":p[1])+'</td></tr>').join("")+'</table>';
+}
+$("reportBtn").addEventListener("click",async()=>{
+const ship=shipsCache.find(x=>x.id===$("reportShip").value);
+if(!ship){showMessage("reportMessage","Please select a ship.");return}
+showMessage("reportMessage","");
+const btn=$("reportBtn");
+setLoading(btn,true,"Generate Report");
+try{
+const sv=ship.surveyorId?surveyorsCache.find(x=>x.uid===ship.surveyorId):null;
+let reg={};
+if(ship.surveyorId){
+try{const d=await db.collection(REGISTRATION).doc(ship.surveyorId).get();reg=(d.exists&&d.data().data)||{}}catch(e){console.warn(e)}
+}
+const edu=reg.education||{};
+const shipPairs=Object.keys(ship).filter(k=>!HIDE_KEYS.includes(k)&&["string","number","boolean"].includes(typeof ship[k])).sort().map(k=>[humanKey(k),String(ship[k])]);
+const hist=(ship.assignmentHistory||[]).slice().sort((a,b)=>String(a.on).localeCompare(String(b.on)));
+let html='<h2>GoodMore Maritime Services</h2><div style="color:var(--muted);font-size:12px">Ship Survey Report - generated '+escapeHTML(new Date().toLocaleString("en-GB"))+' by '+escapeHTML(currentAdmin.username||"Admin")+'</div>'+
+'<h4>Ship Details</h4>'+rowsHTML([["Ship Name",ship.shipName||""],["IMO Number",ship.imoNumber||""],["Ship Type",ship.shipType||""],["Flag State",ship.flagState||""]].concat(shipPairs.filter(p=>!["Ship name","Imo number","Ship type","Flag state"].includes(p[0]))))+
+'<h4>Survey Assignment</h4>'+rowsHTML([["Status",assignStatus(ship)],["Assigned Surveyor",ship.surveyorName||"Not assigned"],["Assigned Date",ship.assignedDate||""],["Start Date",ship.startDate||""],["End Date",ship.endDate||""]]);
+if(ship.surveyorId){
+html+='<h4>Surveyor Details</h4>'+rowsHTML([
+["Full Name",sv?sv.name:ship.surveyorName],["Email",sv?sv.email:""],["Mobile",sv?sv.phone:""],
+["Email Verified",sv&&sv.emailVerified?"Verified":"Not verified"],["Mobile Verified",sv&&sv.mobileVerified?"Verified":"Not verified"],
+["Location",sv?[sv.city,sv.country].filter(Boolean).join(", "):""],
+["CoC Type / Rank",[edu.coc_type,edu.coc_rank].filter(Boolean).join(" / ")],
+["CoC Number / Expiry",[edu.coc_number,edu.coc_expiry].filter(Boolean).join(" / ")]
+]);
+}
+html+='<h4>Assignment History</h4>'+(hist.length?'<table class="hist"><tr><td><b>Action</b></td><td><b>Surveyor</b></td><td><b>Period</b></td><td><b>On</b></td></tr>'+hist.map(h=>'<tr><td>'+escapeHTML(h.action)+'</td><td>'+escapeHTML(h.surveyorName)+'</td><td>'+escapeHTML((h.startDate||"")+" - "+(h.endDate||""))+'</td><td>'+escapeHTML(h.on?new Date(h.on).toLocaleString("en-GB"):"")+'</td></tr>').join("")+'</table>':'<div class="empty-note">No assignment history yet.</div>');
+html+=await surveySectionHTML(ship);
+$("reportOut").innerHTML=html;
+$("reportOut").classList.remove("hidden");
+}catch(err){
+console.error(err);
+showMessage("reportMessage",err.message);
+}finally{setLoading(btn,false,"Generate Report")}
+});
+$("reportPrint").addEventListener("click",()=>{
+if($("reportOut").classList.contains("hidden")){showMessage("reportMessage","Generate a report first.");return}
+window.print();
+});
+
+/* DEFAULT ASSIGNED DATE = TODAY */
+function todayISO(){return new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function setToday(){$("assignedDate").value=todayISO()}
+setToday();
+$("assignForm").addEventListener("reset",()=>setTimeout(setToday,0));
+$("startDate").addEventListener("change",()=>{
+$("endDate").min=$("startDate").value;
+if($("endDate").value&&$("endDate").value<$("startDate").value)$("endDate").value="";
+});
+
+/* REGISTERED SURVEYORS TABLE */
+function renderSurveyorTable(){
+const q=($("surveyorSearch").value||"").trim().toLowerCase();
+const rows=surveyorsCache.filter(s=>!q||(s.name+" "+s.email+" "+s.phone).toLowerCase().includes(q));
+$("surveyorCount").textContent=rows.length+" of "+surveyorsCache.length;
+$("surveyorRows").innerHTML=rows.length?rows.map(s=>{
+const ships=shipsCache.filter(x=>x.surveyorId===s.uid).length;
+return '<tr><td><b>'+escapeHTML(s.name)+'</b><br><small>'+escapeHTML([s.city,s.country].filter(Boolean).join(", "))+'</small></td>'+
+'<td><small>'+escapeHTML(s.email)+'<br>'+escapeHTML(s.phone)+'</small></td>'+
+'<td>'+verifiedBadge(s.emailVerified)+'</td><td>'+verifiedBadge(s.mobileVerified)+'</td>'+
+'<td>'+escapeHTML(s.status||"N/A")+'</td>'+
+'<td>'+(s.hasLogin?'<span class="badge ok">Set</span>':'<span class="badge no">Not set</span>')+'</td>'+
+'<td>'+ships+'</td>'+
+'<td><button class="btn btn-light btn-sm" data-act="view" data-uid="'+escapeHTML(s.uid)+'">Details</button>'+
+'<button class="btn btn-dark btn-sm" data-act="pwd" data-uid="'+escapeHTML(s.uid)+'">Password</button>'+
+'<button class="btn btn-light btn-sm" style="color:var(--red)" data-act="del" data-uid="'+escapeHTML(s.uid)+'">Delete</button></td></tr>';
+}).join(""):'<tr><td colspan="8">No surveyors found.</td></tr>';
+}
+$("surveyorSearch").addEventListener("input",renderSurveyorTable);
+$("surveyorRows").addEventListener("click",e=>{
+const b=e.target.closest("button[data-act]");
+if(!b)return;
+if(b.dataset.act==="view")openSurveyorModal(b.dataset.uid);
+else if(b.dataset.act==='del')deleteSurveyor(b.dataset.uid);
+else openPwdModal(b.dataset.uid);
+});
+
+/* PASSWORD + CREDENTIALS */
+function genPassword(){
+const c="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+const a=new Uint32Array(8);
+crypto.getRandomValues(a);
+return Array.from(a,n=>c[n%c.length]).join("")+"@"+(10+a[0]%90);
+}
+$("genPwdBtn").addEventListener("click",()=>{$("surveyorPassword").value=genPassword()});
+$("pwdGen").addEventListener("click",()=>{$("pwdValue").value=genPassword()});
+
+function showCredentials(boxId,name,email,phone,password){
+lastCred={name,email,phone,text:"GoodMore Maritime - Surveyor App Login\nName: "+name+"\nUsername / Email: "+email+"\nPassword: "+password+"\nYou can change your password inside the app after login."};
+const box=$(boxId);
+box.classList.remove("hidden");
+box.innerHTML="<strong>Login credentials</strong><pre>"+escapeHTML(lastCred.text)+"</pre>"+
+'<button type="button" class="btn btn-light btn-sm" onclick="copyCred()">Copy</button>'+
+'<button type="button" class="btn btn-light btn-sm" onclick="mailCred()">Email</button>'+
+'<button type="button" class="btn btn-light btn-sm" onclick="waCred()">WhatsApp</button>';
+}
+function copyCred(){if(lastCred)navigator.clipboard.writeText(lastCred.text).then(()=>alert("Credentials copied."))}
+function mailCred(){if(lastCred)window.open("mailto:"+encodeURIComponent(lastCred.email)+"?subject="+encodeURIComponent("GoodMore Surveyor App Login")+"&body="+encodeURIComponent(lastCred.text))}
+function waCred(){if(lastCred)window.open("https://wa.me/"+String(lastCred.phone||"").replace(/\D/g,"")+"?text="+encodeURIComponent(lastCred.text))}
+
+function openPwdModal(uid){
+const s=surveyorsCache.find(x=>x.uid===uid);
+if(!s)return;
+pwdUid=uid;
+$("pwdEmail").value=s.email||"";
+$("pwdValue").value="";
+$("pwdCred").classList.add("hidden");
+showMessage("pwdMessage","");
+$("pwdModal").classList.remove("hidden");
+}
+$("pwdClose").addEventListener("click",()=>$("pwdModal").classList.add("hidden"));
+$("modalPwd").addEventListener("click",()=>{if(modalUid)openPwdModal(modalUid)});
+
+$("pwdSave").addEventListener("click",async()=>{
+const s=surveyorsCache.find(x=>x.uid===pwdUid);
+const pw=$("pwdValue").value.trim();
+if(!s)return;
+if(!s.email){showMessage("pwdMessage","This surveyor has no email.");return}
+if(pw.length<6){showMessage("pwdMessage","Password must be at least 6 characters.");return}
+const btn=$("pwdSave");
+setLoading(btn,true,"Save Password");
+try{
+const prev=usersMap[s.uid]||{};
+const username=prev.username||s.name;
+await db.collection(USERS).doc(s.uid).set({
+uid:s.uid,username,fullName:s.name,email:s.email,phone:s.phone,role:"Surveyor",
+password:pw,updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+},{merge:true});
+usersMap[s.uid]={...prev,username,password:pw};
+s.hasLogin=true;
+let note="";
+if(prev.password&&prev.password!==pw){
+try{
+const c=await secondaryAuth.signInWithEmailAndPassword(s.email,prev.password);
+await c.user.updatePassword(pw);
+await secondaryAuth.signOut();
+}catch(err){note=" Web portal password could not be synced.";}
+}
+showMessage("pwdMessage","Password saved. Surveyor can now log in to the app."+note,"success");
+showCredentials("pwdCred",s.name,s.email,s.phone,pw);
+renderSurveyorTable();
+if(!$("surveyorModal").classList.contains("hidden"))openSurveyorModal(s.uid);
+}catch(err){
+console.error(err);
+showMessage("pwdMessage",err.message);
+}finally{setLoading(btn,false,"Save Password")}
+});
+
+/* LOGOUT */
+$("logoutBtn").addEventListener("click",()=>{
+currentAdmin=null;
+shipsCache=[];
+surveyorsCache=[];
+closeSurveyorModal();
+
+$("dashboardPage").classList.add("hidden");
+$("loginPage").classList.remove("hidden");
+$("loginPassword").value="";
+$("loginEmail").value="";
+showMessage("loginMessage","");
+});
+</script>
+</body>
+</html>
