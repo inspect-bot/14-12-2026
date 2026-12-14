@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoodMore Maritime · Surveyor Registration</title>
+<style>
+:root{--navy:#10283f;--navy2:#183c59;--blue:#286f9e;--teal:#16a39b;--ink:#203243;--muted:#718293;--line:#e2e9ee;--bg:#f3f6f9;--white:#fff;--soft:#eef6fa;--green:#19835e;--red:#bd4d4d;--amber:#b7791f;--shadow:0 12px 32px #183a5514}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,"Segoe UI",Arial,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+
+/* ---------- Animated surveyor background (blurred) ---------- */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#cfe3ee}
+.bg svg{position:absolute;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);filter:blur(5px)}
+.bg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#f3f6f9d9 0%,#f3f6f9b8 45%,#eaf2f7cc 100%)}
+.cloud{animation:drift 90s linear infinite}
+.cloud.c2{animation-duration:130s;animation-delay:-40s}
+.cloud.c3{animation-duration:110s;animation-delay:-75s}
+@keyframes drift{from{transform:translateX(-300px)}to{transform:translateX(1900px)}}
+.wave{animation:waveMove 14s linear infinite}
+.wave.w2{animation-duration:20s;animation-direction:reverse}
+@keyframes waveMove{from{transform:translateX(0)}to{transform:translateX(-400px)}}
+.ship{animation:bob 7s ease-in-out infinite;transform-origin:800px 640px}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-.4deg)}50%{transform:translateY(7px) rotate(.5deg)}}
+.clip{animation:inspect 5s ease-in-out infinite;transform-origin:938px 497px}
+@keyframes inspect{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(9deg)}}
+.beam{animation:scan 5s ease-in-out infinite;transform-origin:951px 470px}
+@keyframes scan{0%,100%{opacity:.25}50%{opacity:.7}}
+@media (prefers-reduced-motion:reduce){.cloud,.wave,.ship,.clip,.beam{animation:none}}
+
+/* ---------- Header ---------- */
+.top{height:68px;background:#ffffffd9;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid #dfe8ee;display:flex;align-items:center;justify-content:space-between;padding:0 32px;position:sticky;top:0;z-index:10}
+.brand{display:flex;gap:11px;align-items:center;color:var(--navy);font-weight:900;letter-spacing:.7px}
+.mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#173b59,#17a49d);color:white;display:grid;place-items:center;font-size:18px}
+.brand small{display:block;font-size:9px;letter-spacing:2px;color:#8494a2}
+.topright{color:var(--muted);display:flex;gap:16px;align-items:center;font-size:12px}
+.topchip{border:1px solid #d6e3ec;background:#f4f9fc;color:var(--navy2);padding:6px 12px;border-radius:20px;font-size:11px;font-weight:700}
+
+.main{max-width:1180px;margin:auto;padding:30px clamp(16px,3vw,32px) 70px;min-width:0}
+.hide{display:none!important}
+
+/* ---------- Dashboard ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center;background:#ffffffe6;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid #ffffffb3;border-radius:18px;padding:28px 32px;box-shadow:var(--shadow);margin-bottom:20px}
+.eyebrow{font-size:10px;letter-spacing:1.7px;text-transform:uppercase;color:#6d8da1;font-weight:800}
+.hero h1{font-size:28px;letter-spacing:-.6px;color:var(--navy);margin:6px 0 6px}
+.hero p{margin:0 0 18px;color:var(--muted);font-size:13px;max-width:560px}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.stat{background:#f4f8fb;border:1px solid #e3ecf2;border-radius:12px;padding:11px 16px;min-width:120px}
+.stat b{display:block;font-size:20px;color:var(--navy);line-height:1.2}
+.stat span{font-size:11px;color:var(--muted)}
+.ring{--p:0;width:132px;height:132px;border-radius:50%;background:conic-gradient(var(--teal) calc(var(--p)*1%),#e6edf2 0);display:grid;place-items:center;position:relative}
+.ring:before{content:"";position:absolute;inset:11px;background:#fff;border-radius:50%}
+.ring div{position:relative;text-align:center;line-height:1.1}
+.ring strong{font-size:26px;color:var(--navy)}
+.ring small{display:block;font-size:10px;color:var(--muted);margin-top:3px}
+.secthead{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 12px}
+.secthead h2{margin:0;font-size:16px;color:var(--navy)}
+.secthead span{font-size:11px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.scard{text-align:left;background:#ffffffe8;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid #e1eaf0;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;transition:transform .15s,box-shadow .15s,border-color .15s;color:var(--ink)}
+.scard:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:#b9d3e3}
+.scard:focus-visible,.btn:focus-visible,.step:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.scard .row{display:flex;justify-content:space-between;align-items:center}
+.ico{width:40px;height:40px;border-radius:11px;background:#eaf3f8;display:grid;place-items:center;font-size:19px}
+.pill{font-size:10px;font-weight:800;padding:3px 10px;border-radius:20px;background:#eef1f4;color:#6b7c8a}
+.pill.prog{background:#fff4de;color:var(--amber)}
+.pill.done{background:#e1f5ec;color:var(--green)}
+.scard h3{margin:0;font-size:14px;color:var(--navy)}
+.scard p{margin:0;font-size:11px;color:var(--muted);flex:1}
+.scard .meta{font-size:10px;color:#8a98a5;border-top:1px solid #edf1f4;padding-top:9px}
+.cta{padding:12px 22px;font-size:12px}
+
+/* ---------- Form view ---------- */
+.formbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.formbar h1{margin:0;font-size:20px;color:var(--navy);letter-spacing:-.4px}
+.saved{color:var(--green);font-size:11px;white-space:nowrap}
+.saved:before{content:"";display:inline-block;width:7px;height:7px;background:#20a477;border-radius:50%;margin-right:7px}
+.stepper-wrap{background:#ffffffe6;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid #e1eaf0;border-radius:14px;padding:10px;margin-bottom:14px}
+.steps{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
+.step{flex:0 0 auto;display:flex;align-items:center;gap:9px;border:0;background:none;color:#587184;text-align:left;padding:8px 12px;border-radius:9px;white-space:nowrap}
+.step:hover{background:#eef4f8}
+.step.active{background:var(--navy2);color:#fff}
+.step.done .n{background:#168d83;border-color:#168d83;color:#fff}
+.n{width:25px;height:25px;flex:0 0 25px;border:1px solid #bccbd6;border-radius:7px;display:grid;place-items:center;font-size:10px;font-weight:800}
+.active .n{background:var(--teal);border-color:var(--teal);color:#fff}
+.st{font-size:11px;font-weight:700}
+.st small{display:none}
+.progress{background:#ffffffe6;border:1px solid #e1eaf0;border-radius:12px;padding:14px 18px;margin-bottom:14px}
+.phead{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--navy);margin-bottom:9px}
+.phead span{color:var(--blue)}
+.track{height:7px;background:#edf1f4;border-radius:10px;overflow:hidden}
+.bar{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--teal));transition:.2s}
+.panel{background:#fffffff2;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.panelhead{padding:22px 25px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:15px}
+.panelhead h2{margin:0 0 4px;color:var(--navy);font-size:18px}
+.panelhead p{margin:0;color:var(--muted);font-size:11px}
+.reqnote{font-size:10px;color:var(--muted);white-space:nowrap}
+.panelbody{padding:23px 25px}
+.panelfoot{padding:15px 25px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:#fcfdfe}
+.btn{border:0;border-radius:8px;padding:10px 16px;font-size:11px;font-weight:800}
+.primary{background:var(--navy2);color:#fff}
+.secondary{background:#edf2f5;color:#526777}
+.primary:hover{background:#0d2b43}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.actions{display:flex;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.field{min-width:0}.field.full{grid-column:1/-1}
+.field label{display:block;font-size:11px;font-weight:750;color:#344b5e;margin-bottom:5px}
+.req{color:#d15a5a}
+.field input,.field select,.field textarea{width:100%;border:1px solid #dce5eb;border-radius:7px;padding:9px 11px;background:#fff;color:#263b4c;outline:none;font-size:12px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#5798bd;box-shadow:0 0 0 3px #286f9e14}
+.field textarea{min-height:75px;resize:vertical}
+.field input::placeholder{color:#a6b1ba}
+.hint{font-size:9px;color:#8a98a5;margin-top:4px}
+.sect{grid-column:1/-1;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--blue);font-weight:900;padding:8px 0 7px;border-bottom:1px solid #edf1f4;margin-top:6px}
+.sect:first-child{margin-top:0}
+.upload{border:1px dashed #c6d7e2;border-radius:8px;padding:12px;background:#f9fbfc}
+.upload strong{display:block;color:#3a5c72;font-size:11px}
+.upload small{display:block;color:#81919e;font-size:9px}
+.upload input{border:0;padding:6px 0 0;font-size:10px}
+.checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.check{display:flex;align-items:flex-start;gap:7px;border:1px solid #e4ebef;border-radius:7px;padding:8px;font-size:10px;color:#4a5f70;background:#fff}
+.check input{accent-color:var(--blue);margin:2px 0 0}
+.note{grid-column:1/-1;background:#f0f7fb;border:1px solid #dcebf3;color:#4c687a;border-radius:8px;padding:11px 13px;font-size:10px}
+.repeat{border:1px solid #e2e9ee;border-radius:9px;padding:14px;margin:10px 0;background:#fcfdfe}
+.rhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.rhead b{font-size:11px;color:var(--navy)}
+.remove{border:0;background:none;color:#bb5555;font-size:10px;font-weight:800}
+.add{margin:7px 0 13px;border:1px solid #c7dbe7;background:#f3f9fc;color:#286f9e;padding:8px 12px;border-radius:7px;font-size:10px;font-weight:800}
+.review{border:1px solid #e2eaf0;border-radius:8px;padding:13px;margin-bottom:10px;background:#fbfdfe}
+.review b{display:block;color:var(--navy);font-size:11px;margin-bottom:3px}
+.review span{font-size:10px;color:var(--muted)}
+.toast{position:fixed;right:20px;bottom:20px;background:#173b59;color:white;padding:12px 16px;border-radius:8px;font-size:11px;box-shadow:var(--shadow);opacity:0;transform:translateY(8px);transition:.2s;z-index:20;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.smallprint{font-size:9px;color:#6f808d;margin-top:12px}
+
+/* Verification (email link + mobile OTP) styles */
+.otp-row{display:flex;gap:8px;align-items:flex-end;margin-top:6px;flex-wrap:wrap}
+.otp-row input{flex:1;min-width:150px}
+.otp-row .btn{white-space:nowrap;padding:9px 14px}
+.otp-status{font-size:10px;margin-top:4px;font-weight:700}
+.otp-status.ok{color:var(--green)}
+.otp-status.wait{color:var(--amber)}
+.otp-status.err{color:var(--red)}
+.verified-badge{display:inline-flex;align-items:center;gap:4px;background:#e1f5ec;color:var(--green);font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px;margin-left:6px}
+#recaptcha-container{margin:8px 0}
+
+@media(max-width:900px){.hero{grid-template-columns:1fr}.ring{justify-self:start}.top{padding:0 17px}}
+@media(max-width:600px){.topright .help{display:none}.hero{padding:20px}.hero h1{font-size:22px}.grid{grid-template-columns:1fr}.field.full,.sect,.note{grid-column:auto}.checks{grid-template-columns:repeat(2,minmax(0,1fr))}.panelhead,.panelbody{padding:17px}.panelfoot{padding:13px 17px}.reqnote{display:none}.formbar h1{font-size:17px}}
+
+/* ---- v3: sidebar restored, login, portal, richer background ---- */
+.bg{background-image:var(--photo,none);background-size:cover;background-position:center}
+body.usephoto .bg svg{display:none}
+.bg svg{filter:blur(4px)}
+.bg:after{background:linear-gradient(180deg,#0b1f3329 0%,#f3f6f94d 100%)}
+.ship{transform-origin:1050px 640px}
+.gull{animation:fly 46s linear infinite}.gull.g2{animation-duration:62s;animation-delay:-22s}
+@keyframes fly{from{transform:translate(-120px,0)}50%{transform:translate(800px,-40px)}to{transform:translate(1800px,10px)}}
+.glint{animation:glint 4s ease-in-out infinite}.glint.g2{animation-delay:-2s}
+@keyframes glint{0%,100%{opacity:.2}50%{opacity:.7}}
+.tab{animation:tabm 6s ease-in-out infinite;transform-origin:245px 625px}
+@keyframes tabm{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(-2deg) translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.gull,.glint,.tab{animation:none}}
+.avatar{background:#e7f1f6;color:var(--navy);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800}
+.layout{display:grid;grid-template-columns:275px minmax(0,1fr);max-width:1700px;margin:auto}
+.main{max-width:none;margin:0}
+.side{background:linear-gradient(180deg,#10283ff0,#183c59ea);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);min-height:calc(100vh - 68px);padding:25px 17px;color:#d5e2eb}
+.sideintro{padding:0 13px 19px;border-bottom:1px solid #ffffff22;margin-bottom:15px}
+.sideintro .eyebrow{color:#8aa9bd}
+.sideintro h2{color:#fff;font-size:18px;margin:6px 0 3px;word-break:break-word}
+.navlabel{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#8aa9bd;font-weight:800;padding:16px 13px 8px}
+.steps{display:grid;gap:4px;overflow:visible}
+.step{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;color:#b9cbd8;text-align:left;padding:9px 11px;border-radius:8px;white-space:normal}
+.step:hover{background:#ffffff12}
+.step.active{background:#ffffff1f;color:#fff;box-shadow:inset 3px 0 var(--teal)}
+.n{width:27px;height:27px;flex:0 0 27px;border:1px solid #617b8e;border-radius:8px;font-size:11px}
+.step.done .n{background:#168d83;border-color:#168d83;color:#fff}
+.active .n{background:var(--teal);border-color:var(--teal);color:#fff}
+.st small{display:block;color:#8fa9bb;font-size:9px;font-weight:400}
+.sidefoot{margin:23px 9px;padding:13px;border:1px solid #ffffff22;border-radius:9px;color:#a9bfce;font-size:10px}
+.sidefoot b{display:block;color:#fff;font-size:11px;margin-bottom:4px}
+.welcome{display:flex;justify-content:space-between;gap:15px;margin-bottom:16px;background:#ffffffe0;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:14px;padding:16px 20px}
+.welcome h1{font-size:23px;letter-spacing:-.5px;color:var(--navy);margin:3px 0 4px}
+.welcome p{margin:0;color:var(--muted);font-size:12px}
+.smallprint{background:#ffffffd9;padding:8px 12px;border-radius:8px;display:inline-block}
+.secthead{background:#ffffffd9;border-radius:10px;padding:9px 14px}
+.hero p{max-width:520px}
+.doc{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 14px;border:1px solid #e3ecf2;border-radius:10px;background:#ffffffeb;margin-bottom:8px;font-size:12px}
+.doc small{display:block;color:var(--muted);font-size:10px}
+.doc a{color:var(--blue);font-weight:800;text-decoration:none;font-size:11px}
+.docempty{background:#ffffffd9;border-radius:10px;padding:14px;color:var(--muted);font-size:12px}
+.loginwrap{min-height:calc(100vh - 68px);display:grid;place-items:center;padding:30px 16px}
+.logincard{width:min(420px,100%);background:#ffffffeb;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid #ffffffb3;border-radius:18px;box-shadow:0 20px 50px #0b1f3340;padding:32px 30px;display:grid;gap:14px}
+.logincard h1{margin:0;font-size:24px;color:var(--navy);letter-spacing:-.5px}
+.logincard p{margin:0;color:var(--muted);font-size:12px}
+.logincard .mark{width:48px;height:48px;font-size:22px}
+.logincard .btn{padding:12px;font-size:12px}
+.linkrow{display:flex;justify-content:space-between;gap:10px;font-size:11px}
+.linkrow a{color:var(--blue);font-weight:700;text-decoration:none}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.side{min-height:auto;padding:14px}.sideintro{padding:0 5px 12px;margin-bottom:10px}.steps{display:flex;overflow:auto}.step{min-width:145px}.st small{display:none}.sidefoot{display:none}.navlabel{padding:10px 5px 4px}.main{padding:22px 16px 45px}}
+@media(max-width:600px){.welcome{display:block}.welcome h1{font-size:20px}.saved{display:inline-block;padding-top:8px}}
+
+/* ---- v4: sticky sidebar, logo header, professional bg ---- */
+.bg svg{filter:blur(6px)}
+.bg:after{background:linear-gradient(180deg,#0b1f3340 0%,#f3f6f966 100%)}
+.top{background:#0f2840f2;border-bottom:1px solid #ffffff1f}
+.top .topright{color:#b9cbd8}
+.top .btn.secondary{background:#ffffff1f;color:#fff}
+.brand{display:block;line-height:1.1}
+.brand .bn{display:block;font-size:22px;font-weight:900;letter-spacing:.8px;color:#6fd0f7}
+.brand .bn span{font-weight:500;color:#a9e2fa;margin-left:7px;letter-spacing:.2px}
+.brand .tg{display:block;font-size:10px;letter-spacing:2px;color:#ffc82e;font-weight:700;margin-top:4px}
+.layout{align-items:start}
+.side{position:sticky;top:68px;height:calc(100vh - 68px);overflow-y:auto;align-self:start}
+@media(max-width:900px){.side{position:static;height:auto;overflow:visible}}
+.cardbtns{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid #edf1f4;padding-top:11px}
+.cardbtns .btn{flex:1;min-width:110px}
+.docbtns{display:flex;gap:10px;align-items:center}
+.docbtns .btn{padding:6px 12px}
+</style></head>
+<body>
+
+<!-- Blurred animated surveyor scene -->
+<div class="bg" aria-hidden="true">
+<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081a2d"/><stop offset=".45" stop-color="#1b4768"/><stop offset=".72" stop-color="#b9815c"/><stop offset="1" stop-color="#f0c28a"/></linearGradient>
+<radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe6b0" stop-opacity=".95"/><stop offset=".3" stop-color="#f0b070" stop-opacity=".55"/><stop offset="1" stop-color="#f0b070" stop-opacity="0"/></radialGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6a58"/><stop offset=".08" stop-color="#2d5f7c"/><stop offset="1" stop-color="#051627"/></linearGradient>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<circle cx="1020" cy="590" r="300" fill="url(#sun)"/>
+<g fill="#f0c9a0" opacity=".22"><g class="cloud"><ellipse cx="0" cy="230" rx="260" ry="9"/></g><g class="cloud c2"><ellipse cx="0" cy="330" rx="320" ry="11"/></g><g class="cloud c3"><ellipse cx="0" cy="150" rx="200" ry="7"/></g></g>
+<g fill="#10253a" opacity=".85">
+<rect x="500" y="565" width="300" height="38"/><rect x="540" y="505" width="9" height="62"/><rect x="540" y="505" width="120" height="6"/><rect x="650" y="505" width="5" height="62"/><rect x="700" y="525" width="7" height="42"/><rect x="700" y="525" width="80" height="5"/>
+<rect x="1430" y="555" width="170" height="48"/><rect x="1470" y="490" width="9" height="66"/><rect x="1470" y="490" width="100" height="6"/>
+</g>
+<g fill="#ffd36e"><circle class="glint" cx="560" cy="570" r="2"/><circle class="glint g2" cx="640" cy="572" r="2"/><circle class="glint" cx="740" cy="573" r="2"/><circle class="glint g2" cx="1480" cy="562" r="2"/></g>
+<rect y="603" width="1600" height="297" fill="url(#sea)"/>
+<g fill="#ffe0a8"><ellipse class="glint" cx="1020" cy="628" rx="160" ry="4"/><ellipse class="glint g2" cx="1020" cy="652" rx="110" ry="3"/><ellipse class="glint" cx="1020" cy="682" rx="70" ry="3"/></g>
+<g class="ship">
+<path d="M700 588H1420L1360 662H770Z" fill="#06121f"/><path d="M706 595H1414L1406 607H715Z" fill="#5a2a26"/>
+<g><rect x="760" y="542" width="60" height="46" fill="#1a3850"/><rect x="822" y="542" width="60" height="46" fill="#24465f"/><rect x="884" y="542" width="60" height="46" fill="#2e2a2c"/><rect x="946" y="542" width="60" height="46" fill="#1d4155"/><rect x="790" y="496" width="60" height="46" fill="#24465f"/><rect x="852" y="496" width="60" height="46" fill="#1a3850"/><rect x="914" y="496" width="60" height="46" fill="#322d2b"/></g>
+<g fill="#e8b27a" opacity=".35"><rect x="760" y="542" width="246" height="2"/><rect x="790" y="496" width="184" height="2"/></g>
+<rect x="1100" y="442" width="7" height="146" fill="#0a1a2b"/><rect x="1100" y="442" width="110" height="5" fill="#0a1a2b"/>
+<rect x="1230" y="472" width="110" height="116" fill="#0d2238"/><rect x="1215" y="442" width="140" height="30" fill="#12304a"/>
+<g fill="#ffd36e" opacity=".85"><rect x="1225" y="450" width="16" height="9"/><rect x="1250" y="450" width="16" height="9"/><rect x="1275" y="450" width="16" height="9"/><rect x="1300" y="450" width="16" height="9"/><rect x="1245" y="502" width="12" height="8"/><rect x="1275" y="502" width="12" height="8"/><rect x="1305" y="502" width="12" height="8"/></g>
+<rect x="1272" y="400" width="36" height="44" fill="#0a1a2b"/><rect x="1272" y="410" width="36" height="8" fill="#6c3a2c"/>
+</g>
+<g class="wave" fill="#1d4f6c" opacity=".4"><path d="M0 668q50-20 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0v300H0z"/></g>
+<g class="wave w2" fill="#082a44" opacity=".65"><path d="M-400 740q50-20 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0v300H-400z"/></g>
+<!-- surveyor silhouette -->
+<g transform="translate(90 230)" fill="#06142a" stroke="#e9a96e" stroke-opacity=".35" stroke-width="3">
+<path d="M30 700C30 540 120 440 210 440C300 440 390 540 390 700Z"/>
+<rect x="190" y="370" width="40" height="76"/>
+<ellipse cx="210" cy="338" rx="52" ry="62"/>
+<path d="M144 322C144 246 276 246 276 322Z"/><path d="M132 324H288q10 0 8 10H124q-2-10 8-10Z"/>
+<path d="M50 560C10 640 60 700 170 700" fill="none" stroke-width="52" stroke-linecap="round" stroke="#06142a"/><path d="M370 560C410 640 360 690 300 700" fill="none" stroke-width="52" stroke-linecap="round" stroke="#06142a"/>
+<g class="tab"><rect x="140" y="560" width="210" height="130" rx="12" fill="#0b2036" stroke="#6aa6c8" stroke-opacity=".6"/><rect x="152" y="572" width="186" height="106" rx="6" fill="#5ec8f2" stroke="none" opacity=".3"/><g fill="#bfe8fa" stroke="none" opacity=".6"><rect x="166" y="590" width="120" height="6" rx="3"/><rect x="166" y="614" width="146" height="6" rx="3"/><rect x="166" y="638" width="96" height="6" rx="3"/></g></g>
+</g>
+</svg>
+</div>
+
+<header class="top"><div class="brand"><span class="bn">GOODMORE<span>Maritime</span></span><span class="tg">Trust · Quality · Solution</span></div><div class="topright" id="topRight"></div></header>
+
+<!-- ========== LOGIN ========== -->
+<section id="loginView" class="loginwrap"><div class="logincard">
+<h1>Surveyor Login</h1><p>Sign in with your registered email and password to view or update your profile.</p>
+<div class="field"><label>Email ID</label><input id="lgEmail" type="email" autocomplete="username" placeholder="name@example.com"></div>
+<div class="field"><label>Password</label><input id="lgPass" type="password" autocomplete="current-password" placeholder="Your password"></div>
+<button class="btn primary" id="lgBtn" onclick="doLogin()">Login</button>
+<div class="linkrow"><a href="#" onclick="forgotPassword();return false">Forgot password?</a><a href="#" onclick="toRegister();return false">New surveyor? Register</a></div>
+</div></section>
+
+<!-- ========== APP (register + portal) ========== -->
+<div class="layout hide" id="layout">
+<aside class="side"><div class="sideintro"><div class="eyebrow" id="sideEye">Surveyor portal</div><h2 id="sideTitle">Registration profile</h2></div>
+<nav class="steps" id="menu"></nav><div class="navlabel hide" id="navLabel">Profile sections</div><nav class="steps" id="nav"></nav>
+<div class="sidefoot"><b>Secure registration</b>Your details and documents are collected for qualification review, verification and assignment matching.</div></aside>
+<main class="main">
+
+<div id="portalDash" class="hide">
+<section class="hero"><div><div class="eyebrow">Welcome back</div><h1 id="pdName"></h1><p>View your registered details, upload or replace documents and keep your profile current.</p><div class="stats" id="dashStats"></div></div>
+<div class="ring" id="dashRing"><div><strong id="dashPct">0%</strong><small>Profile complete</small></div></div></section>
+<div class="secthead"><h2>Registered details</h2><span>Select a section to view or edit</span></div><div class="cards" id="dashCards"></div>
+<div class="secthead" style="margin-top:22px"><h2>Uploaded documents</h2><span id="docCount"></span></div><div id="docList"></div>
+</div>
+
+<div id="formWrap">
+<div class="welcome"><div><div class="eyebrow" style="color:#6d8da1"></div><h1 id="fTitle">Surveyor Registration</h1><p id="fDesc"></p></div><div class="saved" id="saveStatus"></div></div>
+<div class="progress"><div class="phead">Profile completion <span id="pct">0%</span></div><div class="track"><div class="bar" id="bar"></div></div></div>
+<section class="panel"><div class="panelhead"><div><h2 id="title"></h2><p id="desc"></p></div><div class="reqnote"><span class="req">*</span> Required fields</div></div><div class="panelbody" id="body"></div><div class="panelfoot"><button class="btn secondary" id="prev" onclick="move(-1)">← Previous</button><div class="actions"><button class="btn secondary" id="saveBtn" onclick="saveBtn()">Save draft</button><button class="btn primary" id="next" onclick="move(1)">Continue →</button></div></div></section>
+<div class="smallprint">GoodMore will verify submitted documents and may request additional evidence. Only enter information that is accurate and can be substantiated.</div>
+</div>
+
+</main></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="replaceInput" class="hide" accept=".pdf,.jpg,.jpeg,.png">
+<div id="recaptcha-container"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script>
+const stages=[
+["Personal Profile","Registration details, personal information and identity documents."],
+["Education & CoC","Academic qualifications, Certificate of Competency and professional licences."],
+["STCW & Training","Mandatory training matrix and certificate evidence."],
+["Sea & Shore Experience","Structured sea-service records and shore-based maritime experience."],
+["Survey Experience","Inspection assignments, competencies and specialist capability."],
+["Industry Accreditation","Industry accreditation, auditor qualifications and professional memberships."],
+["Equipment & Calibration","Equipment register, certification and calibration control."],
+["Geographic Availability","Work regions, mobilisation status, travel and visa documentation."],
+["References & Declarations","Professional references, medical fitness, safety competencies and declarations."],
+["Review & Submit","Review the profile and submit for GoodMore verification."]
+];
+const F=(label,name,type="text",opts=[],required=false,placeholder="")=>({label,name,type,opts,required,placeholder});
+const S=t=>({section:t});
+const U=(label,name)=>({label,name,type:"file"});
+const C=(label,name,items)=>({label,name,type:"checks",items});
+const N=t=>({note:t});
+const fields={
+personal:[
+S("01 · Registration & login"),
+F("Email ID","email","email",[],true,"name@example.com"),
+// Email verification link UI is injected after this field
+F("Mobile number","mobile","tel",[],true,"Include country code e.g. +919876543210"),
+// Mobile OTP UI is injected after this field
+// F("Password","password","password",[],true,"Create a secure password (min 6 chars)"),
+// F("Confirm Password","confirm_password","password",[],true,"Re-enter the same password"),
+F("Country of residence","residence_country","text",[],true),
+F("Current city","current_city","text",[],true),
+F("Preferred communication language","language","select",["English","Hindi","Arabic","French","Spanish","Other"]),
+S("02 · Personal details"),
+F("Full legal name","full_name","text",[],true,"As shown on passport"),U("Photograph","photograph"),F("Date of birth","dob","date"),F("Nationality","nationality"),
+F("Gender","gender","select",["Male","Female","Prefer not to say","Other"]),F("Residential address","address","textarea"),F("City","city"),F("State / Province","state"),F("Country","country"),F("PIN / ZIP code","postal"),
+F("Mobile number","personal_mobile","tel"),F("Email","personal_email","email"),F("Alternate contact number","alternate_phone","tel"),F("Emergency contact name","emergency_name"),F("Emergency contact number","emergency_phone","tel"),
+S("03 · Passport & Seaman's Book"),
+F("Passport number","passport_number"),F("Passport issue date","passport_issue","date"),F("Passport expiry date","passport_expiry","date"),F("Passport issuing country","passport_issuer"),U("Passport upload","passport_file"),
+F("Seaman's Book / Discharge Book number","seaman_number"),F("Seaman's Book issuing authority","seaman_authority"),F("Seaman's Book expiry date","seaman_expiry","date"),U("Seaman's Book upload","seaman_file"),
+U("National ID","national_id"),U("Signature specimen","signature"),U("Other government-issued identification","other_id")
+],
+education:[
+S("04 · Academic qualifications"),N("Add one record for every relevant degree, diploma or technical qualification."),
+{repeat:"Academic qualification",name:"academics",fields:[F("Qualification type","qualification_type","select",["Degree","Diploma","Certificate","Other"]),F("Degree / Diploma","degree"),F("Specialisation","specialisation"),F("Institution / University","institution"),F("Country","academic_country"),F("Start year","start_year","number"),F("Completion year","completion_year","number"),F("Certificate number","academic_certificate"),U("Upload certificate","academic_upload"),U("Transcript / marksheet","transcript")]},
+S("05 · Certificate of Competency / Professional Licence"),
+F("Department","coc_department","select",["Deck","Engine","Other"]),F("Certificate type","coc_type","select",["Master","Chief Officer","OOW","Other Deck CoC","Chief Engineer","Second Engineer","Officer of the Watch – Engine","Other Engine CoC","Electro-Technical Officer","Electro-Technical Rating","GMDSS","Pilotage","Naval / Coast Guard qualification","Flag State surveyor qualification","Class surveyor qualification","Other"]),
+F("Rank","coc_rank"),F("STCW regulation","stcw_regulation"),F("Certificate number","coc_number"),F("Issuing administration","coc_administration"),F("Issue date","coc_issue","date"),F("Expiry date","coc_expiry","date"),F("Limitations / endorsements","coc_limitations","textarea"),F("Vessel size limitation","vessel_size_limit"),F("Propulsion limitation","propulsion_limit"),F("Dangerous Cargo Endorsement","dangerous_cargo","select",["Yes","No","Not applicable"]),U("Upload CoC certificate","coc_file"),U("Upload endorsement","coc_endorsement")
+],
+training:[S("06 · STCW / mandatory training"),N("Create a separate entry for each certificate. Enter refresher due dates where applicable."),
+{repeat:"Training certificate",name:"training",fields:[F("Course name","course_name","select",["Basic Training","Advanced Fire Fighting","Proficiency in Survival Craft","Medical First Aid / Medical Care","Security Awareness","Designated Security Duties","GMDSS","ECDIS","BRM","ERM","Advanced Tanker Training","Dangerous Cargo","IGF Code","Polar Code","High Voltage","Enclosed Space Entry","Crowd Management","Crisis Management","Passenger Ship Training","Other specialised training","Other"]),F("STCW reference","stcw_reference"),F("Training provider","training_provider"),F("Certificate number","training_number"),F("Issue date","training_issue","date"),F("Expiry date","training_expiry","date"),F("Refresher due date","refresher_due","date"),U("Certificate upload","training_upload")]}
+],
+experience:[
+S("07 · Sea service"),N("Enter each vessel assignment separately. Months served can be calculated by the connected application from joining and sign-off dates."),
+{repeat:"Sea-service record",name:"sea",fields:[F("Vessel name","vessel_name"),F("IMO number","imo_number"),F("Vessel type","vessel_type","select",["Bulk Carrier","Container Ship","General Cargo","Ro-Ro","Car Carrier","Oil Tanker","Chemical Tanker","LNG Carrier","LPG Carrier","Product Tanker","Offshore Vessel","PSV","AHTS","FSO / FPSO","Passenger Ship","Cruise Ship","Expedition Vessel","Yacht","High-Speed Craft","Fishing Vessel","Other"]),F("Flag","vessel_flag"),F("GT","vessel_gt","number"),F("DWT","vessel_dwt","number"),F("Main engine type","main_engine"),F("Propulsion type","propulsion_type"),F("Rank","sea_rank"),F("Joining date","joining_date","date"),F("Sign-off date","signoff_date","date"),F("Months served","months_served","number"),F("Trading area","trading_area"),F("Employer","sea_employer"),F("Manning company","manning_company"),U("Sea-service evidence","sea_evidence")]},
+S("08 · Shore-based professional experience"),
+{repeat:"Shore experience",name:"shore",fields:[F("Employer","shore_employer"),F("Position","shore_position","select",["Technical Superintendent","Marine Superintendent","Fleet Manager","DPA","CSO","QHSE Manager","Marine Surveyor","Class Surveyor","Flag State Inspector","PSC Inspector","Vetting Inspector","Port Captain","Port Engineer","Ship Manager","Drydock Superintendent","Other"]),F("Start date","shore_start","date"),F("End date","shore_end","date"),F("Job description","shore_description","textarea"),F("Vessel types handled","shore_vessel_types"),F("Number of vessels managed","vessels_managed","number"),F("Number of inspections performed","shore_inspections","number"),F("Number of drydock projects","drydock_projects","number"),F("Number of audits","shore_audits","number"),F("Number of newbuilding projects","newbuilding_projects","number"),F("Vessel takeover / reactivation projects","takeover_projects","number")]}
+],
+survey:[
+S("09 · Survey & inspection experience"),
+{repeat:"Survey assignment experience",name:"surveys",fields:[F("Inspection category","inspection_category","select",["Condition Surveys","Technical","Hull","Compliance","Specialised"]),F("Inspection type","inspection_type","select",["Pre-purchase inspection","Pre-charter inspection","Condition assessment","On/off-hire inspection","Damage survey","Insurance survey","Pre-drydock inspection","Post-drydock inspection","Machinery inspection","Main engine inspection","Auxiliary engine inspection","Boiler inspection","Electrical inspection","Automation inspection","Propulsion system","Azipod inspection","Diesel-electric propulsion","Hull condition","Cargo hold","Ballast tank","Cargo tank","Hatch cover","Structural condition","Corrosion assessment","ISM","ISPS","MARPOL","SOLAS","MLC","STCW","BWM","MARPOL Annex VI","Flag / PSC preparation","BWTS","EGCS / Scrubber","IGF","EEX equipment","High Voltage","Alternative fuels","LNG","Methanol","Ammonia","CO₂ systems","Other"]),F("Completed assignments","completed_assignments","number"),F("Years of experience","survey_experience_years","number"),F("Vessel types handled","survey_vessel_types"),F("Scope / details","survey_details","textarea"),U("Supporting evidence","survey_evidence")]},
+S("10 · Senior-rank service summary"),
+F("Total sea service (years)","total_sea_years","number"),F("Senior officer service (years)","senior_years","number"),F("Chief Engineer service (years)","chief_engineer_years","number"),F("Second Engineer service (years)","second_engineer_years","number"),F("Cruise vessel service (years)","cruise_years","number"),F("Bulk carrier service (years)","bulk_years","number"),F("Tanker service (years)","tanker_years","number"),
+S("11 · Surveyor competency matrix"),N("Competency level: 0 No experience · 1 Familiar · 2 Can inspect with guidance · 3 Competent / independent · 4 Specialist / expert."),
+{repeat:"Competency record",name:"competencies",fields:[F("Competency","competency","select",["Hull","Machinery","Cargo Holds","Tanker","Cruise","Bulk Carrier","BWTS","EGCS","LNG","ISM Audit","Deck","Electrical","Alternative Fuels","Other"]),F("Competency level","competency_level","select",["0 – No experience","1 – Familiar","2 – Can inspect with guidance","3 – Competent / independent","4 – Specialist / expert"]),F("Years","competency_years","number"),F("Assignments","competency_assignments","number")]}
+],
+accreditation:[
+S("12 · Industry accreditation"),
+{repeat:"Industry accreditation",name:"accreditations",fields:[F("Organisation","accreditation_org","select",["OCIMF / SIRE","RightShip","CDI","IACS / Class Society","Flag State","Nautical Institute","IMarEST","Institute of Chartered Shipbrokers","International Marine Surveyors Association / applicable association","National marine surveyor association","ISO auditor certification body","Other"]),F("Accreditation type","accreditation_type"),F("Accreditation number","accreditation_number"),F("Category","accreditation_category"),F("Vessel types","accreditation_vessels"),F("Issue date","accreditation_issue","date"),F("Expiry date","accreditation_expiry","date"),F("Status","accreditation_status","select",["Active","Pending","Expired","Suspended"]),F("Scope","accreditation_scope","textarea"),F("Geographic limitation","geographic_limitation"),F("Last refresher","last_refresher","date"),F("Last audit / assessment","last_audit","date"),F("CAP experience","cap_experience"),F("Inspection experience","accreditation_inspection_experience","number"),U("Certificate","accreditation_certificate")]},
+N("For SIRE: select SIRE Cat 1, SIRE Cat 3, OVID and enter approved vessel categories, accreditation number, expiry, last refresher and last audit above."),
+N("For RightShip: enter Inspector / TTA status, inspector category, last assessment, CAP experience and inspection experience in the accreditation record."),
+N("For CDI: specify CDI-M, CDI-T or other applicable accreditation, refresher and inspection experience."),
+S("13 · Auditor qualifications"),
+C("Auditor qualifications","auditor_qualifications",["ISO 9001 Lead Auditor","ISO 14001 Lead Auditor","ISO 45001 Lead Auditor","ISM Internal Auditor","ISPS Internal Auditor","MLC Auditor","MARPOL Auditor","SMS Auditor","Company-specific auditor training","Internal auditor","Lead auditor"]),
+F("Auditor course / provider / certificate no. / date / expiry","auditor_details","textarea"),U("Auditor certificate upload","auditor_certificate"),
+S("14 · Professional memberships"),
+{repeat:"Professional membership",name:"memberships",fields:[F("Organisation","membership_org","select",["Nautical Institute","IMarEST","Institute of Chartered Shipbrokers","National marine surveyor association","International marine surveying association","Engineering institution","Other recognised professional body","Other"]),F("Membership number","membership_number"),F("Membership grade","membership_grade"),F("Date joined","membership_joined","date"),F("Expiry / renewal","membership_expiry","date"),F("Good standing confirmation","good_standing","select",["Yes","No","Pending"]),U("Membership certificate","membership_certificate")]}
+],
+equipment:[
+S("15 · Equipment inventory"),N("Register all equipment available for inspection assignments. Add unlimited items as required."),
+{repeat:"Equipment register item",name:"equipment",fields:[F("Equipment category","equipment_category","select",["Inspection Camera","Intrinsically Safe Equipment","Hatch Cover Testing","Thickness Measurement Equipment","Gas Detection Equipment","Hull / Structure","Machinery","Electrical","Safety","Navigation","Other Survey Equipment"]),F("Equipment name","equipment_name"),F("Manufacturer","manufacturer"),F("Brand","brand"),F("Model","model"),F("Serial number","serial_number"),F("Asset ID","asset_id"),F("Year manufactured","year_manufactured","number"),F("Condition","equipment_condition","select",["Excellent","Good","Fair","Needs service"]),F("Calibration required?","calibration_required","select",["Yes","No"]),F("Calibration certificate number","calibration_number"),F("Calibration date","calibration_date","date"),F("Calibration due date","calibration_due","date"),F("Calibration laboratory","calibration_lab"),F("Calibration standard","calibration_standard"),F("Location of equipment","equipment_location"),F("Available for mobilisation?","mobilisation","select",["Yes","No"]),F("ATEX certification","atex"),F("IECEx certification","iecex"),F("Ex rating","ex_rating"),F("Gas group","gas_group"),F("Temperature class","temperature_class"),F("IP rating","ip_rating"),F("Probe type","probe_type"),F("Frequency","frequency"),F("Measurement range","measurement_range"),F("Sensor type / gas range","sensor_range"),F("Bump-test date","bump_test_date","date"),F("Sensor expiry","sensor_expiry","date"),F("Calibration interval","calibration_interval"),F("Calibration block details","calibration_block"),F("Ex certificate / certificate number","ex_certificate"),U("Calibration / service certificate","equipment_certificate"),U("Equipment photograph","equipment_photo")]},
+S("16 · Thickness measurement approvals"),
+F("Approved by a Class Society for thickness measurement?","thickness_approved","select",["Yes","No","In application"]),C("Class Society approvals","class_approvals",["ABS","BV","DNV","LR","ClassNK","RINA","CCS","IRS","Other"]),F("Other approval details","other_class_approval"),
+S("17 · Additional equipment checklist"),
+C("Inspection camera","camera_equipment",["Intrinsically Safe Camera","Explosion-proof camera","Digital camera","DSLR / Mirrorless camera","Video camera","Inspection borescope","Video scope","Thermal imaging camera"]),
+C("Intrinsically safe equipment","is_equipment",["IS camera","IS flashlight","IS headlamp","IS mobile phone / tablet","IS radio","IS gas detector","IS intrinsically safe tablet"]),
+C("Hatch cover testing","hatch_equipment",["Ultrasonic hatch cover tester","Ultrasonic leakage detector","Chalk test equipment","Hose test equipment","Hydraulic test equipment","Pressure gauge"]),
+C("Thickness measurement","thickness_equipment",["Ultrasonic Thickness Gauge","Dual crystal probe","Single crystal probe","Coating thickness gauge","Surface profile gauge","Pit gauge","DFT gauge"]),
+C("Gas detection","gas_equipment",["Portable multi-gas detector","O₂ detector","LEL detector","H₂S detector","CO detector","VOC detector","Other gases"]),
+C("Hull / structure","hull_equipment",["Crack detection equipment","Magnetic particle testing","Dye penetrant testing","Rebound hammer","Coating thickness gauge","Ultrasonic thickness gauge","Laser measurement equipment","Measuring tape","Vernier caliper","Pit gauge"]),
+C("Machinery","machinery_equipment",["Vibration meter","Laser alignment equipment","Tachometer","Stroboscope","Infrared thermometer","Thermal imaging camera","Borescope","Multimeter","Clamp meter","Insulation resistance tester","Earth tester"]),
+C("Electrical","electrical_equipment",["Multimeter","Megger","Clamp meter","Power quality analyser","Phase sequence tester","Thermal camera"]),
+C("Safety","safety_equipment",["Gas detector","Sound level meter","Lux meter","Anemometer","Radiation meter where applicable"]),
+C("Navigation","navigation_equipment",["GPS test equipment","VHF test equipment","GMDSS test equipment","SART / AIS test equipment"]),
+S("18 · Calibration control"),N("The connected portal should calculate: last calibration date → calibration interval → next due date → certificate → status. Status rules: Valid, Due within 30 days, Expired. Expired instruments should be blocked for assignments that require them.")
+],
+availability:[
+S("19 · Geographic availability"),
+F("Availability status","availability_status","select",["Available","Available with 24-hour notice","Available with 48-hour notice","Available with 72-hour notice","Unavailable","On assignment","On leave"]),
+F("Preferred mobilisation radius","mobilisation_radius","select",["0–50 km","50–100 km","100–250 km","National","International"]),
+C("India locations","india_locations",["Mumbai","Nhava Sheva","Mundra","Kandla","Chennai","Cochin","Kolkata","Visakhapatnam","Paradip","Tuticorin","Goa","Mangalore"]),
+C("Middle East","middle_east",["UAE","Saudi Arabia","Qatar","Oman","Bahrain","Kuwait"]),
+C("Asia","asia",["Singapore","Malaysia","Indonesia","China","Hong Kong","South Korea","Japan","Philippines"]),
+C("Europe","europe",["UK","Netherlands","Belgium","Germany","France","Spain","Italy","Greece","Turkey"]),
+C("Americas","americas",["USA","Canada","Mexico","Brazil","Other"]),
+C("Africa","africa",["South Africa","Egypt","Kenya","Nigeria","Ghana","Other"]),
+C("Travel capability","travel_capability",["Domestic air travel","International air travel","Helicopter transfer","Boat transfer","Offshore attendance","Ship-to-ship transfer","Remote inspection"]),
+S("20 · Visa & travel documentation"),
+C("Visas held","visas",["US visa","UK visa","Schengen visa","UAE visa","Singapore visa","China visa","Other visa","Seaman visa","Transit visa"]),
+F("Visa details and expiry dates","visa_details","textarea"),F("Passport validity until","passport_valid_until","date")
+],
+declarations:[
+S("21 · Medical & fitness"),N("Provide only information required to establish fitness for relevant assignments. Do not provide unnecessary medical details."),
+F("Medical fitness certificate type","medical_type","select",["Medical fitness certificate","Offshore medical certificate","STCW medical certificate","Other"]),F("Issuing doctor / authority","medical_issuer"),F("Issue date","medical_issue","date"),F("Expiry date","medical_expiry","date"),F("Fitness limitations","fitness_limitations","textarea"),U("Medical fitness certificate upload","medical_upload"),
+S("22 · Safety & specialist competencies"),
+C("Safety competencies","safety_competencies",["Enclosed Space Entry","Working at Height","Confined Space","Permit to Work","Hot Work","Working Aloft","Working Overboard","Offshore","Helicopter transfer","Tank entry","Gas testing"]),
+C("Cargo / specialist competencies","specialist_competencies",["Dangerous cargo","LNG","LPG","Chemical cargo","Oil cargo","Ammonia","Methanol","Alternative fuels"]),
+S("23 · Professional references"),
+{repeat:"Professional reference",name:"references",fields:[F("Name","reference_name"),F("Position","reference_position"),F("Company","reference_company"),F("Email","reference_email","email"),F("Telephone","reference_telephone","tel"),F("Relationship","reference_relationship"),F("Years known","reference_years","number")]},
+S("24 · Conflict of interest questions"),
+F("Have you worked for the vessel owner / operator within the previous 12 months?","coi_previous","select",["No","Yes"],true),F("Are you currently employed by the vessel owner / operator?","coi_current","select",["No","Yes"],true),
+F("Do you have any financial interest in the vessel / company?","coi_financial","select",["No","Yes"],true),F("Have you previously been involved in a commercial decision concerning this vessel?","coi_commercial","select",["No","Yes"],true),
+S("25 · Declaration & compliance"),
+C("Required declarations","declarations",["No false information submitted","Certificates are genuine","Equipment information is accurate","Calibration information is accurate","I will maintain confidentiality","I will comply with GoodMore Code of Conduct","I will comply with anti-bribery policy","I will disclose conflict of interest","I will not accept improper payments","I will protect client / vessel information","I will comply with applicable data protection requirements","I will comply with GoodMore reporting procedures"]),
+C("Confidentiality & data protection acceptance","policies",["GoodMore NDA","Confidentiality Agreement","Data Protection Policy","Cybersecurity Policy","Information Security Policy","Surveyor Code of Conduct","Client confidentiality requirements","Photograph / data handling requirements"]),
+S("26 · Master document checklist"),
+C("Identity documents","identity_checklist",["Passport","National ID","Seaman's Book","Photograph","Signature specimen"]),
+C("Education documents","education_checklist",["Degree","Diploma","Transcripts"]),
+C("Professional documents","professional_checklist",["CoC","Endorsement","STCW certificates","Dangerous Cargo certificates","Medical certificate"]),
+C("Experience evidence","experience_checklist",["Sea-service testimonials","Discharge records","Employer letters","Survey experience evidence"]),
+C("Accreditation & auditing","accreditation_checklist",["SIRE","RightShip","CDI","Class","Flag","Professional memberships","ISO Auditor","ISM Auditor","ISPS Auditor","MLC Auditor"]),
+C("Equipment documents","equipment_checklist",["Equipment list","Calibration certificates","Ex certificates","Service certificates"]),
+C("Other documents","other_checklist",["Professional references","NDA","Code of Conduct declaration","Conflict-of-interest declaration"])
+]
+};
+
+let stage=0;const data={};
+const firebaseConfig={
+apiKey:"AIzaSyB0JQmRoFa1XJyB4qHls6tntZ8xfLalyAw",
+authDomain:"goodmore-mari-time.firebaseapp.com",
+projectId:"goodmore-mari-time",
+storageBucket:"goodmore-mari-time.firebasestorage.app",
+messagingSenderId:"616356555440",
+appId:"1:616356555440:web:12d8197bf77bc527002975",
+measurementId:"G-XDYWF9RX5Q"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.firestore(),storage=firebase.storage();
+const COLLECTION="surveyorRegistration";
+const stageKeys=["personal","education","training","experience","survey","accreditation","equipment","availability","declarations"];
+const UPLOAD_HINT="PDF, JPG or PNG · max 10 MB";
+let draftMem={},fileStore={},secret={password:""},submitting=false;
+let mode="login",view="form",maxStage=0,profile=null,existing={};
+
+// ========== VERIFICATION STATE ==========
+let emailVerified = false;        // true once Firebase confirms the email link was opened
+let emailLinkSent = false;        // verification link has been sent (waiting for the user)
+let verifiedEmail = "";           // email that was verified
+let verifiedPw = "";              // password used for the verified account
+let emailLinkCooldown = null;     // resend countdown timer
+let mobileOTPConfirmation = null; // Firebase confirmationResult
+let mobileVerified = false;
+let recaptchaVerifier = null;
+
+try{draftMem=JSON.parse(localStorage.getItem("goodmoreRegistration")||"{}")}catch(e){}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function renderField(f){
+  if(f.section)return `<div class="sect">${esc(f.section)}</div>`;
+  if(f.note)return `<div class="note">${esc(f.note)}</div>`;
+  if(f.repeat)return renderRepeat(f);
+  if(f.type==="checks")return `<div class="field full"><label>${esc(f.label)}</label><div class="checks">${f.items.map((v,i)=>`<label class="check"><input type="checkbox" name="${esc(f.name)}" value="${esc(v)}"> ${esc(v)}</label>`).join("")}</div></div>`;
+  if(f.type==="file")return `<div class="field"><label>${esc(f.label)}</label><div class="upload"><strong>+ Upload file</strong><small>${UPLOAD_HINT}</small><input type="file" name="${esc(f.name)}" accept=".pdf,.jpg,.jpeg,.png"></div></div>`;
+
+  let control=f.type==="select"?`<select name="${esc(f.name)}" ${f.required?"required":""}><option value="">Select ${esc(f.label.toLowerCase())}</option>${f.opts.map(o=>`<option>${esc(o)}</option>`).join("")}</select>`:f.type==="textarea"?`<textarea name="${esc(f.name)}" placeholder="${esc(f.placeholder||"")}"></textarea>`:`<input type="${esc(f.type)}" name="${esc(f.name)}" placeholder="${esc(f.placeholder||"")}" ${f.required?"required":""} ${f.type==="password"?'minlength="6" autocomplete="new-password"':""}>`;
+
+  let html = `<div class="field"><label>${esc(f.label)}${f.required?' <span class="req">*</span>':""}</label>${control}</div>`;
+
+  // Verification UI after email and mobile fields (registration mode only)
+  if(mode === "register" && f.name === "email"){
+    html += `
+    <div class="field full" id="emailOtpBox">
+      <div class="otp-row">
+        <button type="button" class="btn secondary" id="sendEmailLinkBtn" onclick="sendEmailLink()">Send verification link</button>
+        <button type="button" class="btn primary" id="checkEmailBtn" onclick="checkEmailVerified()" style="display:none">I have verified</button>
+      </div>
+      <div class="otp-status" id="emailOtpStatus"></div>
+    </div>`;
+  }
+  if(mode === "register" && f.name === "mobile"){
+    html += `
+    <div class="field full" id="mobileOtpBox">
+      <div class="otp-row">
+        <input type="text" id="mobileOtpInput" maxlength="6" placeholder="Enter 6-digit Mobile OTP" inputmode="numeric">
+        <button type="button" class="btn secondary" id="sendMobileOtpBtn" onclick="sendMobileOTP()">Send Mobile OTP</button>
+        <button type="button" class="btn primary" id="verifyMobileOtpBtn" onclick="verifyMobileOTP()" style="display:none">Verify</button>
+      </div>
+      <div class="otp-status" id="mobileOtpStatus"></div>
+    </div>`;
+  }
+  return html;
+}
+
+function renderRepeat(f){return `<div class="field full"><div class="repeat-wrap" data-repeat-wrap="${f.name}"><div class="repeat" data-template="${f.name}"><div class="rhead"><b>${esc(f.repeat)} 1</b><button type="button" class="remove" onclick="removeRepeat(this)">Remove</button></div><div class="grid">${f.fields.map(renderField).join("")}</div></div></div><button type="button" class="add" onclick="addRepeat('${f.name}')">+ Add ${esc(f.repeat.toLowerCase())}</button></div>`}
+
+function render(){
+  document.getElementById("nav").innerHTML=stages.slice(0,mode==="portal"?9:10).map((s,i)=>`<button class="step ${i===stage?"active":""}" onclick="go(${i})"><span class="n">${String(i+1).padStart(2,"0")}</span><span class="st">${s[0]}<small>${i===stage?"Currently viewing":"Click to open"}</small></span></button>`).join("");
+  document.getElementById("title").textContent=String(stage+1).padStart(2,"0")+" — "+stages[stage][0];
+  document.getElementById("desc").textContent=stages[stage][1];
+  document.getElementById("body").innerHTML=`<div class="grid">${(fields[["personal","education","training","experience","survey","accreditation","equipment","availability","declarations"][stage]]||[]).filter(f=>!(mode==="portal"&&(f.name==="password"||f.name==="confirm_password"))).map(renderField).join("")}${stage===9?`<div class="note">Your profile will move through the GoodMore verification workflow: Submitted → Document Check → Reference Check → Technical Interview → Competency Assessment → Approved → Active.</div><div class="review"><b>GoodMore approval review</b><span>Identity · CoC · STCW · Sea service · Survey experience · Accreditation · Equipment · Calibration · References · NDA · Conflict of interest.</span></div><div class="review"><b>Assignment eligibility</b><span>GoodMore should match qualifications, vessel experience, survey scope, availability, travel documents and valid equipment to each assignment. Qualifications are competency-driven; not every certificate is mandatory for every surveyor.</span></div><label class="check"><input type="checkbox" id="confirmSubmit"> I confirm the information provided is accurate and I agree to submit my profile for GoodMore verification.</label>`:""}</div>`;
+  document.getElementById("prev").disabled=stage===0;
+  document.getElementById("next").textContent=nextLabel();
+  restoreStage();
+  showExisting();
+  lockEmail();
+  updateProgress();
+  updateOtpUI(); // restore verification badges
+  const act=document.querySelector("#nav .step.active");
+  if(act&&act.scrollIntoView)act.scrollIntoView({block:"nearest",inline:"center"});
+}
+
+function updateOtpUI(){
+  if(mode !== "register") return;
+  // ----- Email (verification link) -----
+  const eStatus = document.getElementById("emailOtpStatus");
+  const sendBtn = document.getElementById("sendEmailLinkBtn");
+  const chkBtn  = document.getElementById("checkEmailBtn");
+  if(eStatus){
+    if(emailVerified){
+      eStatus.innerHTML = `<span class="verified-badge">Email Verified</span>`;
+      eStatus.className = "otp-status ok";
+      if(sendBtn) sendBtn.style.display = "none";
+      if(chkBtn) chkBtn.style.display = "none";
+    } else if(emailLinkSent){
+      eStatus.textContent = "Verification link sent. Open it from your inbox (check spam too), then click \"I have verified\".";
+      eStatus.className = "otp-status wait";
+      if(sendBtn) sendBtn.style.display = "inline-block";
+      if(chkBtn) chkBtn.style.display = "inline-block";
+    } else {
+      eStatus.textContent = "";
+      eStatus.className = "otp-status";
+      if(sendBtn) sendBtn.style.display = "inline-block";
+      if(chkBtn) chkBtn.style.display = "none";
+    }
+  }
+  // ----- Mobile -----
+  const mStatus = document.getElementById("mobileOtpStatus");
+  const mBtn = document.getElementById("sendMobileOtpBtn");
+  const mVerBtn = document.getElementById("verifyMobileOtpBtn");
+  if(mStatus && mobileVerified){
+    mStatus.innerHTML = `<span class="verified-badge">Mobile Verified</span>`;
+    mStatus.className = "otp-status ok";
+    if(mBtn) mBtn.style.display = "none";
+    if(mVerBtn) mVerBtn.style.display = "none";
+    const inp = document.getElementById("mobileOtpInput");
+    if(inp) inp.style.display = "none";
+  }
+}
+
+// ========== EMAIL VERIFICATION LINK (Firebase built-in, free on Spark plan) ==========
+function formCreds(){
+  return {
+    email: (document.querySelector('input[name="email"]')?.value || "").trim(),
+    pw: document.querySelector('input[name="password"]')?.value || "",
+    cpw: document.querySelector('input[name="confirm_password"]')?.value || ""
+  };
+}
+
+function startLinkCooldown(btn){
+  let left = 60;
+  btn.disabled = true;
+  clearInterval(emailLinkCooldown);
+  emailLinkCooldown = setInterval(() => {
+    left--;
+    if(!document.body.contains(btn)){ clearInterval(emailLinkCooldown); return; }
+    if(left <= 0){
+      clearInterval(emailLinkCooldown);
+      btn.disabled = false;
+      btn.textContent = "Resend link";
+    } else {
+      btn.textContent = "Resend in " + left + "s";
+    }
+  }, 1000);
+}
+
+async function sendEmailLink(){
+  const {email, pw, cpw} = formCreds();
+  if(!email || !email.includes("@")){ toast("Please enter a valid Email ID first"); return; }
+  if(pw.length < 6){ toast("Please enter a password (min 6 characters) first."); return; }
+  if(pw !== cpw){ toast("Password and Confirm Password do not match."); return; }
+
+  const btn = document.getElementById("sendEmailLinkBtn");
+  const status = document.getElementById("emailOtpStatus");
+  btn.disabled = true;
+  btn.textContent = "Sending...";
+  try{
+    let user;
+    try{
+      user = (await auth.createUserWithEmailAndPassword(email, pw)).user;
+    }catch(err){
+      if(err.code !== "auth/email-already-in-use") throw err;
+      // Account exists: reuse it only if the registration was not completed
+      user = (await auth.signInWithEmailAndPassword(email, pw)).user;
+      let done = false;
+      try{ done = (await db.collection(COLLECTION).doc(user.uid).get()).exists; }catch(e){}
+      if(done){
+        await auth.signOut();
+        toast("This email is already registered. Please login.");
+        btn.disabled = false; btn.textContent = "Send verification link";
+        return;
+      }
+    }
+    if(user.emailVerified){
+      emailVerified = true; verifiedEmail = email; verifiedPw = pw;
+      await auth.signOut();
+      toast("Email is already verified");
+      updateOtpUI();
+      return;
+    }
+    await user.sendEmailVerification();
+    await auth.signOut();
+    emailLinkSent = true;
+    toast("Verification link sent to " + email);
+    if(status){
+      status.textContent = "Link sent to " + email + ". Open it from your inbox (check spam too), then click \"I have verified\".";
+      status.className = "otp-status wait";
+    }
+    const chk = document.getElementById("checkEmailBtn");
+    if(chk) chk.style.display = "inline-block";
+    startLinkCooldown(btn);
+  }catch(e){
+    console.error(e);
+    btn.disabled = false;
+    btn.textContent = "Send verification link";
+    const m = {
+      "auth/invalid-credential": "This email is already used with a different password.",
+      "auth/wrong-password": "This email is already used with a different password.",
+      "auth/invalid-email": "Please enter a valid email address.",
+      "auth/weak-password": "Password must be at least 6 characters.",
+      "auth/too-many-requests": "Too many attempts. Please try again later.",
+      "auth/operation-not-allowed": "Email/Password sign-in is not enabled in Firebase Authentication.",
+      "auth/network-request-failed": "Network error. Please try again."
+    }[e.code] || ("Failed to send link: " + (e.message || e.code));
+    toast(m);
+  }
+}
+
+async function checkEmailVerified(){
+  const {email, pw} = formCreds();
+  if(!email || !pw){ toast("Please enter your email and password above."); return; }
+  const btn = document.getElementById("checkEmailBtn");
+  const status = document.getElementById("emailOtpStatus");
+  btn.disabled = true;
+  btn.textContent = "Checking...";
+  try{
+    const user = (await auth.signInWithEmailAndPassword(email, pw)).user;
+    await user.reload();
+    const ok = user.emailVerified;
+    await auth.signOut();
+    if(ok){
+      emailVerified = true; verifiedEmail = email; verifiedPw = pw;
+      toast("Email verified successfully");
+      updateOtpUI();
+    } else {
+      toast("Email not verified yet. Please click the link in your email first.");
+      if(status){ status.textContent = "Not verified yet. Open the link in your email, then try again."; status.className = "otp-status err"; }
+    }
+  }catch(e){
+    console.error(e);
+    toast("Could not check verification: " + (e.message || e.code));
+  }finally{
+    btn.disabled = false;
+    btn.textContent = "I have verified";
+  }
+}
+
+// If the user changes the email after verifying, the verification is cancelled
+document.addEventListener("input", e => {
+  if(mode === "register" && e.target.name === "email" && (emailVerified || emailLinkSent) && e.target.value.trim() !== verifiedEmail){
+    emailVerified = false;
+    emailLinkSent = false;
+    updateOtpUI();
+  }
+});
+
+// ========== MOBILE OTP (Firebase Phone Auth) ==========
+function resetRecaptcha(){
+  if(recaptchaVerifier){ try{ recaptchaVerifier.clear(); }catch(e){} recaptchaVerifier = null; }
+  // Fresh container every time (prevents "already been rendered" error)
+  const old = document.getElementById("recaptcha-container");
+  if(old){
+    const fresh = document.createElement("div");
+    fresh.id = "recaptcha-container";
+    old.replaceWith(fresh);
+  }
+}
+
+async function sendMobileOTP(){
+  const mobileEl = document.querySelector('input[name="mobile"]');
+  const phone = (mobileEl?.value || "").trim().replace(/[\s\-()]/g,"");
+  if(!/^\+\d{8,15}$/.test(phone)){
+    toast("Enter mobile number with country code, e.g. +919876543210");
+    return;
+  }
+  if(location.hostname === "127.0.0.1"){
+    toast("Open this page as http://localhost:PORT (not 127.0.0.1). Firebase blocks 127.0.0.1 for reCAPTCHA.");
+    return;
+  }
+  const btn = document.getElementById("sendMobileOtpBtn");
+  if(btn){ btn.disabled = true; btn.textContent = "Sending..."; }
+
+  try{
+    resetRecaptcha();
+    recaptchaVerifier = new firebase.auth.RecaptchaVerifier("recaptcha-container", { size: "invisible" });
+    await recaptchaVerifier.render();
+    mobileOTPConfirmation = await Promise.race([
+      auth.signInWithPhoneNumber(phone, recaptchaVerifier),
+      new Promise((_, rej) => setTimeout(() => rej({code:"app/timeout", message:"No response from Firebase after 30s. Open F12 > Network and check the sendVerificationCode request."}), 30000))
+    ]);
+    mobileVerified = false;
+    toast("Mobile OTP sent to " + phone);
+    const status = document.getElementById("mobileOtpStatus");
+    if(status){ status.textContent = "OTP sent to " + phone; status.className = "otp-status wait"; }
+    if(btn){ btn.disabled = false; btn.textContent = "Resend OTP"; }
+    const verBtn = document.getElementById("verifyMobileOtpBtn");
+    if(verBtn) verBtn.style.display = "inline-block";
+  }catch(err){
+    console.error("Phone OTP error:", err);
+    resetRecaptcha();
+    if(btn){ btn.disabled = false; btn.textContent = "Send Mobile OTP"; }
+    const msg = {
+      "auth/invalid-phone-number": "Invalid phone number format.",
+      "auth/missing-phone-number": "Please enter your mobile number.",
+      "auth/too-many-requests": "Too many attempts. Try again later.",
+      "auth/quota-exceeded": "SMS quota exceeded. Try later or use a test number.",
+      "auth/captcha-check-failed": "reCAPTCHA failed. Use localhost or your live domain, and check Authorized domains.",
+      "auth/operation-not-allowed": "Phone sign-in is not enabled, or this region is blocked in Firebase.",
+      "auth/unauthorized-domain": "This domain is not authorized in Firebase Authentication settings.",
+      "auth/operation-not-supported-in-this-environment": "Open this page over https:// or localhost, not as a file.",
+      "auth/network-request-failed": "Network error. Disable ad-blocker/VPN and try again.",
+      "auth/internal-error": "Firebase internal error. Check Phone sign-in and SMS region settings.",
+      "app/timeout": "Firebase did not respond in 30s. Check F12 > Network > sendVerificationCode for the reason."
+    }[err.code] || ("Failed to send OTP [" + (err.code || "") + "]: " + (err.message || ""));
+    toast(msg);
+  }
+}
+
+function verifyMobileOTP(){
+  const input = document.getElementById("mobileOtpInput");
+  const otp = (input?.value || "").trim().replace(/\s+/g,"");
+  if(!/^\d{6}$/.test(otp)){ toast("Please enter the 6-digit Mobile OTP"); return; }
+  if(!mobileOTPConfirmation){
+    toast("Please send Mobile OTP first");
+    return;
+  }
+  const verBtn = document.getElementById("verifyMobileOtpBtn");
+  const status = document.getElementById("mobileOtpStatus");
+  if(verBtn){ verBtn.disabled = true; verBtn.textContent = "Verifying..."; }
+
+  mobileOTPConfirmation.confirm(otp)
+    .then(() => {
+      mobileVerified = true;
+      toast("Mobile verified successfully");
+      updateOtpUI();
+      // Sign out the temporary phone-auth user
+      return auth.signOut().catch(()=>{});
+    })
+    .catch((err) => {
+      console.error("Verify OTP error:", err);
+      const msg = {
+        "auth/invalid-verification-code": "Incorrect OTP. Please check the code and try again.",
+        "auth/code-expired": "OTP expired. Click Resend OTP and use the new code.",
+        "auth/missing-verification-code": "Please enter the OTP.",
+        "auth/invalid-verification-id": "Session expired. Click Resend OTP.",
+        "auth/session-expired": "Session expired. Click Resend OTP.",
+        "auth/network-request-failed": "Network error. Please try again."
+      }[err.code] || ("Verification failed [" + (err.code || "") + "]: " + (err.message || ""));
+      toast(msg);
+      if(status){ status.textContent = msg; status.className = "otp-status err"; }
+    })
+    .finally(() => {
+      if(verBtn){ verBtn.disabled = false; verBtn.textContent = "Verify"; }
+    });
+}
+
+function addRepeat(name){const wrap=document.querySelector(`[data-repeat-wrap="${name}"]`),base=wrap.querySelector(".repeat"),clone=base.cloneNode(true);let count=wrap.querySelectorAll(".repeat").length+1;clone.querySelector(".rhead b").textContent=base.querySelector(".rhead b").textContent.replace(/\d+$/,count);clone.querySelectorAll("input,select,textarea").forEach(e=>{if(e.type==="file")e.value="";else if(e.type==="checkbox")e.checked=false;else e.value=""});clone.querySelectorAll(".upload small").forEach(x=>x.textContent=UPLOAD_HINT);wrap.appendChild(clone);updateProgress()}
+function removeRepeat(btn){const all=btn.closest(".repeat-wrap").querySelectorAll(".repeat");if(all.length===1){toast("At least one entry is required in this section.");return}btn.closest(".repeat").remove();updateProgress()}
+function go(i){if(stage<9&&view==="form")save(false);stage=Math.max(0,Math.min(9,i));maxStage=Math.max(maxStage,stage);view="form";showView();render();window.scrollTo({top:0,behavior:"smooth"})}
+
+function validate(){
+  // On first stage during registration, require email link + mobile OTP verification and matching passwords
+  if(mode === "register" && stage === 0){
+    const {email, pw, cpw} = formCreds();
+    if(!emailVerified){
+      toast("Please verify your Email using the link sent to your inbox.");
+      return false;
+    }
+    if(email !== verifiedEmail){
+      emailVerified = false; emailLinkSent = false; updateOtpUI();
+      toast("Email was changed. Please verify the new email again.");
+      return false;
+    }
+    if(!mobileVerified){
+      toast("Please verify your Mobile number with OTP before continuing.");
+      return false;
+    }
+    if(pw.length < 6){
+      toast("Password must be at least 6 characters.");
+      return false;
+    }
+    if(pw !== cpw){
+      toast("Password and Confirm Password do not match.");
+      return false;
+    }
+    if(pw !== verifiedPw){
+      emailVerified = false; emailLinkSent = false; updateOtpUI();
+      toast("Password was changed after verification. Please verify your email again.");
+      return false;
+    }
+  }
+  for(const el of document.querySelectorAll("#body [required]")){
+    if(!el.value.trim()){el.focus();toast("Please complete the required fields before continuing.");return false}
+    if(!el.checkValidity()){el.focus();toast("Please enter a valid value.");return false}
+  }
+  return true;
+}
+
+function move(dir){if(dir>0){if(mode==="portal"&&stage===8){if(validate())saveProfile();return}if(stage===9){submitProfile();return}if(!validate())return;save(false)}go(stage+dir)}
+function updateProgress(){let inputs=[...document.querySelectorAll("#body input:not([type=file]),#body select,#body textarea")];let filled=inputs.filter(e=>e.type==="checkbox"?e.checked:e.value.trim()).length;let pct=Math.min(100,Math.round(stage*10+Math.min(9,inputs.length?filled/inputs.length*9:0)));document.getElementById("bar").style.width=pct+"%";document.getElementById("pct").textContent=pct+"%"}
+function fieldKey(e){const rep=e.closest(".repeat");if(!rep)return e.name;const wrap=rep.closest(".repeat-wrap");return wrap.dataset.repeatWrap+"."+[...wrap.querySelectorAll(".repeat")].indexOf(rep)+"."+e.name}
+function collect(){let out={stage,values:{},repeats:{}};document.querySelectorAll("#body input:not([type=file]),#body select,#body textarea").forEach(e=>{if(!e.name)return;if(e.name==="password"){secret.password=e.value;return}if(e.name==="confirm_password"){return}const rep=e.closest(".repeat");if(rep){const wrap=rep.closest(".repeat-wrap"),rn=wrap.dataset.repeatWrap,idx=[...wrap.querySelectorAll(".repeat")].indexOf(rep);out.repeats[rn]??=[];out.repeats[rn][idx]??={};out.repeats[rn][idx][e.name]=e.value;return}if(e.type==="checkbox"){out.values[e.name]??=[];if(e.checked)out.values[e.name].push(e.value)}else out.values[e.name]=e.value});const files={};document.querySelectorAll("#body input[type=file]").forEach(e=>{if(e.files[0])files[fieldKey(e)]=e.files[0]});fileStore[stage]=files;return out}
+function save(show){if(view!=="form")return;if(stage>8){if(show)toast("Draft is already saved.");return}draftMem[stage]=collect();try{if(mode==="register")localStorage.setItem("goodmoreRegistration",JSON.stringify(draftMem));document.getElementById("saveStatus").textContent="Draft saved on this device";if(show)toast("Draft saved in this browser. Uploaded files are kept until you close this page.")}catch(e){if(show)toast("Browser storage is unavailable.")}}
+function restoreStage(){const d=draftMem[stage];if(!d)return;try{Object.entries(d.repeats||{}).forEach(([rn,list])=>{const wrap=document.querySelector(`[data-repeat-wrap="${rn}"]`);if(!wrap||!Array.isArray(list))return;while(wrap.querySelectorAll(".repeat").length<list.length)addRepeat(rn);wrap.querySelectorAll(".repeat").forEach((rep,i)=>{Object.entries(list[i]||{}).forEach(([n,v])=>{const el=rep.querySelector(`[name="${CSS.escape(n)}"]`);if(el&&el.type!=="file"&&el.type!=="password")el.value=v})})});Object.entries(d.values||{}).forEach(([name,val])=>{let els=[...document.querySelectorAll(`[name="${CSS.escape(name)}"]`)].filter(e=>!e.closest(".repeat"));if(!els.length||els[0].type==="file"||els[0].type==="password")return;if(els[0].type==="checkbox"){els.forEach(el=>el.checked=Array.isArray(val)&&val.includes(el.value))}else els[0].value=val});const inputs=[...document.querySelectorAll("#body input[type=file]")];Object.entries(fileStore[stage]||{}).forEach(([k,file])=>{const el=inputs.find(x=>fieldKey(x)===k);if(!el)return;try{const dt=new DataTransfer();dt.items.add(file);el.files=dt.files;fileChosen(el,true)}catch(e){}})}catch(e){console.error(e)}}
+function fileChosen(el,quiet){const f=el.files[0],small=el.closest(".upload").querySelector("small");if(!f){small.textContent=UPLOAD_HINT;return}if(f.size>10*1024*1024){el.value="";small.textContent=UPLOAD_HINT;toast("File too large. Maximum size is 10 MB.");return}small.textContent="Selected: "+f.name;if(!quiet)toast(f.name)}
+function setBusy(b,msg){document.getElementById("next").disabled=b;document.getElementById("prev").disabled=b||stage===0;document.getElementById("next").textContent=b?(msg||"Submitting…"):nextLabel()}
+function setFileMeta(obj,key,meta){const p=key.split(".");if(p.length===1){obj[p[0]]=meta;return}const [rn,idx,n]=p;obj[rn]??=[];obj[rn][idx]??={};obj[rn][idx][n]=meta}
+async function getUser(email,pw){try{return (await auth.createUserWithEmailAndPassword(email,pw)).user}catch(err){if(err.code!=="auth/email-already-in-use")throw err;let u;try{u=(await auth.signInWithEmailAndPassword(email,pw)).user}catch(e){throw e}let done=false;try{done=(await db.collection(COLLECTION).doc(u.uid).get()).exists}catch(e){}if(done){await auth.signOut();throw {code:"app/already-submitted"}}return u}}
+async function submitProfile(){
+if(submitting)return;
+if(!document.getElementById("confirmSubmit")?.checked){toast("Please confirm the declaration before submitting.");return}
+// Final check for verification
+if(mode === "register" && (!emailVerified || !mobileVerified)){
+  toast("Email and Mobile must be verified before submission.");
+  go(0);
+  return;
+}
+const all={},list=[];
+stageKeys.forEach((k,i)=>{const d=draftMem[i]||{};all[k]={...(d.values||{}),...(d.repeats||{})};Object.entries(fileStore[i]||{}).forEach(([key,file])=>list.push({k,key,file}))});
+delete all.personal.password;
+for(let i=0;i<stageKeys.length;i++)for(const f of fields[stageKeys[i]]){if(!f.required||f.section||f.note||f.repeat||f.name==="confirm_password")continue;const v=f.name==="password"?secret.password:all[stageKeys[i]][f.name];if(!v||!String(v).trim()){go(i);toast(`Please complete "${f.label}" in ${stages[i][0]}.`);return}}
+submitting=true;setBusy(true,"Creating account…");
+try{
+const email=String(all.personal.email).trim();
+const user=await getUser(email,secret.password);
+for(let n=0;n<list.length;n++){const it=list[n];setBusy(true,`Uploading ${n+1}/${list.length}…`);const safe=it.file.name.replace(/[^\w.\-]+/g,"_"),path=`${COLLECTION}/${user.uid}/${it.key.replace(/\./g,"_")}_${Date.now()}_${safe}`;const snap=await storage.ref(path).put(it.file,{contentType:it.file.type||"application/octet-stream"});setFileMeta(all[it.k],it.key,{name:it.file.name,path,url:await snap.ref.getDownloadURL(),size:it.file.size,type:it.file.type||""})}
+setBusy(true,"Saving profile…");
+const p=all.personal;
+await db.collection(COLLECTION).doc(user.uid).set({
+  uid:user.uid,
+  email,
+  fullName:p.full_name||"",
+  mobile:p.mobile||"",
+  residenceCountry:p.residence_country||"",
+  currentCity:p.current_city||"",
+  status:"Submitted",
+  emailVerified: true,
+  mobileVerified: true,
+  data:all,
+  fileCount:list.length,
+  submittedAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+finishSubmit(user.uid,email);
+}catch(err){
+console.error(err);
+const m={"auth/weak-password":"Password must be at least 6 characters.","auth/invalid-email":"Please enter a valid email address.","auth/email-already-in-use":"This email is already registered. Use a different email.","auth/operation-not-allowed":"Email/Password sign-in is not enabled in Firebase Authentication.","app/already-submitted":"A registration with this email was already submitted.","permission-denied":"Permission denied. Please check Firestore rules.","storage/unauthorized":"Upload not permitted. Please check Storage rules.","auth/network-request-failed":"Network error. Please try again."};
+if(["auth/weak-password","auth/invalid-email","auth/email-already-in-use"].includes(err.code))go(0);
+toast(m[err.code]||("Submission failed: "+(err.message||err.code)));
+}finally{submitting=false;if(document.getElementById("next"))setBusy(false)}
+}
+function finishSubmit(uid,email){
+  try{localStorage.removeItem("goodmoreRegistration")}catch(e){}
+  draftMem={};fileStore={};existing={};profile=null;secret.password="";
+  emailVerified=false;emailLinkSent=false;verifiedEmail="";verifiedPw="";mobileVerified=false;mobileOTPConfirmation=null;
+  auth.signOut().catch(()=>{});
+  stage=0;maxStage=0;view="form";mode="login";
+  showView();
+  document.getElementById("lgEmail").value=email||"";
+  document.getElementById("lgPass").value="";
+  window.scrollTo({top:0});
+  toast("Registration submitted successfully. Please login.");
+}
+function toast(msg){let t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3200)}
+
+/* ---------- Login + Portal ---------- */
+const REPEATS=new Set(),LABELS={};
+stageKeys.forEach(k=>fields[k].forEach(f=>{if(f.repeat){REPEATS.add(f.name);f.fields.forEach(x=>{if(x.type==="file")LABELS[x.name]=f.repeat+" · "+x.label})}else if(f.type==="file")LABELS[f.name]=f.label}));
+const ICONS=["01","02","03","04","05","06","07","08","09"];
+const isMeta=v=>v&&typeof v==="object"&&!Array.isArray(v)&&"url" in v;
+function countFiles(o){if(isMeta(o))return 1;if(o&&typeof o==="object")return Object.values(o).reduce((a,v)=>a+countFiles(v),0);return 0}
+function docLabel(k){const p=k.split(".");if(p.length===3)return (LABELS[p[2]]||p[2]).replace(" · "," "+(+p[1]+1)+" · ");return LABELS[k]||k}
+function nextLabel(){return mode==="portal"?(stage>=8?"Save changes":"Continue"):(stage===9?"Submit profile":"Continue")}
+function saveBtn(){mode==="portal"?saveProfile():save(true)}
+function lockEmail(){if(mode!=="portal")return;const e=document.querySelector('#body input[name="email"]');if(e){e.readOnly=true;e.style.background="#f3f6f9"}}
+function showExisting(){if(mode!=="portal")return;const inputs=[...document.querySelectorAll("#body input[type=file]")];Object.entries(existing[stage]||{}).forEach(([k,m])=>{const el=inputs.find(x=>fieldKey(x)===k);if(!el||el.files[0])return;el.closest(".upload").querySelector("small").innerHTML=`Uploaded: <a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.name)}</a> · choose a new file to replace`})}
+function loadProfile(pdata){draftMem={};existing={};stageKeys.forEach((k,i)=>{const src=(pdata&&pdata[k])||{},d={stage:i,values:{},repeats:{}};Object.entries(src).forEach(([n,v])=>{if(REPEATS.has(n)){d.repeats[n]=(Array.isArray(v)?v:[]).map((o,idx)=>{const r={};Object.entries(o||{}).forEach(([m,x])=>{if(isMeta(x))(existing[i]??={})[n+"."+idx+"."+m]=x;else r[m]=x});return r})}else if(isMeta(v))(existing[i]??={})[n]=v;else d.values[n]=v});draftMem[i]=d})}
+function secCount(i){const d=draftMem[i];if(!d)return 0;let n=0;Object.values(d.values||{}).forEach(v=>{if(Array.isArray(v)?v.length:String(v||"").trim())n++});Object.values(d.repeats||{}).forEach(l=>(l||[]).forEach(o=>Object.values(o||{}).forEach(v=>{if(String(v||"").trim())n++})));return n}
+function renderTop(){const t=document.getElementById("topRight");
+if(mode==="register")t.innerHTML=`<span class="help">Already registered?</span><button class="btn secondary" onclick="toLogin()">Login</button>`;
+else if(mode==="portal"){const em=(auth.currentUser&&auth.currentUser.email)||"";t.innerHTML=`<span class="help">${esc(em)}</span><div class="avatar">${esc(((profile&&profile.fullName)||em||"S")[0].toUpperCase())}</div>`}
+else t.innerHTML="";
+const P=mode==="portal";const q=id=>document.getElementById(id);
+if(q("fTitle")){q("fTitle").textContent=P?"Edit Profile":"Surveyor Registration";q("fDesc").textContent=P?"Update your registered details, upload or replace documents, then save your changes.":"Enter your professional details, qualifications, experience and availability. Email link verification and Mobile OTP verification are required."}
+if(q("saveBtn"))q("saveBtn").textContent=P?"Save changes":"Save draft"}
+function renderSide(){const P=mode==="portal";const q=id=>document.getElementById(id);
+q("sideTitle").textContent=P?((profile&&profile.fullName)||"My profile"):"Registration profile";
+q("sideEye").textContent=P?"Surveyor portal · Member":"Surveyor portal";
+q("menu").innerHTML=P?`<button class="step ${view==="dash"?"active":""}" onclick="toDash()"><span class="n">D</span><span class="st">Dashboard<small>Overview & documents</small></span></button><button class="step" onclick="logout()"><span class="n">X</span><span class="st">Logout<small>Sign out securely</small></span></button>`:"";
+q("navLabel").classList.toggle("hide",!(P&&view==="form"));
+q("nav").classList.toggle("hide",P&&view==="dash")}
+function showView(){const L=mode==="login",P=mode==="portal";const q=id=>document.getElementById(id);
+q("loginView").classList.toggle("hide",!L);q("layout").classList.toggle("hide",L);
+q("portalDash").classList.toggle("hide",!(P&&view==="dash"));q("formWrap").classList.toggle("hide",P&&view==="dash");
+renderSide();renderTop();if(P&&view==="dash")renderPortal()}
+function renderPortal(){
+const rows=stages.slice(0,9).map((s,i)=>({i,n:secCount(i)})),secs=rows.filter(r=>r.n>0).length,pct=Math.round(secs/9*100);
+const docs=[];Object.entries(existing).forEach(([i,m])=>Object.entries(m).forEach(([k,meta])=>docs.push({i:+i,k,meta})));
+const q=id=>document.getElementById(id);
+q("pdName").textContent=(profile&&profile.fullName)||"Surveyor";
+q("dashRing").style.setProperty("--p",pct);q("dashPct").textContent=pct+"%";
+let when="—";try{const t=(profile.updatedAt||profile.submittedAt);if(t&&t.toDate)when=t.toDate().toLocaleDateString()}catch(e){}
+q("dashStats").innerHTML=`<div class="stat"><b>${esc((profile&&profile.status)||"Submitted")}</b><span>Verification status</span></div><div class="stat"><b>${secs}/9</b><span>Sections filled</span></div><div class="stat"><b>${docs.length}</b><span>Documents uploaded</span></div><div class="stat"><b>${esc(when)}</b><span>Last updated</span></div>`;
+const dcount={};docs.forEach(d=>{dcount[d.i]=(dcount[d.i]||0)+1});
+q("dashCards").innerHTML=rows.map(r=>`<div class="scard"><div class="row"><span class="ico">${ICONS[r.i]}</span><span class="pill ${r.n?"done":""}">${r.n?"Completed":"Not started"}</span></div><h3>${esc(stages[r.i][0])}</h3><p>${esc(stages[r.i][1])}</p><div class="meta">${r.n?r.n+" field"+(r.n>1?"s":"")+" filled":"No details added yet"} · ${dcount[r.i]||0} document${(dcount[r.i]||0)===1?"":"s"}</div><div class="cardbtns"><button class="btn primary" onclick="go(${r.i})">Edit details</button><button class="btn secondary" onclick="goUpload(${r.i})">Re-upload documents</button></div></div>`).join("");
+q("docCount").textContent=docs.length+" file"+(docs.length===1?"":"s");
+q("docList").innerHTML=docs.length?docs.map(d=>`<div class="doc"><div><b>${esc(docLabel(d.k))}</b><small>${esc(stages[d.i][0])} · ${esc(d.meta.name||"")}</small></div><div class="docbtns"><a href="${esc(d.meta.url)}" target="_blank" rel="noopener">View</a><button class="btn secondary" onclick="replaceDoc(${d.i},'${esc(d.k)}')">Replace</button></div></div>`).join(""):`<div class="docempty">No documents uploaded yet. Use a section card above to upload them.</div>`}
+function loginMsg(e){return({"auth/invalid-credential":"Incorrect email or password.","auth/wrong-password":"Incorrect email or password.","auth/user-not-found":"No account found for this email.","auth/invalid-email":"Please enter a valid email address.","auth/too-many-requests":"Too many attempts. Please try again later.","auth/network-request-failed":"Network error. Please try again.","permission-denied":"Permission denied. Please check Firestore rules."})[e.code]||("Login failed: "+(e.message||e.code))}
+async function doLogin(){const em=document.getElementById("lgEmail").value.trim(),pw=document.getElementById("lgPass").value,btn=document.getElementById("lgBtn");
+if(!em||!pw){toast("Enter your email and password.");return}
+btn.disabled=true;btn.textContent="Signing in…";
+try{const cred=await auth.signInWithEmailAndPassword(em,pw);const snap=await db.collection(COLLECTION).doc(cred.user.uid).get();
+if(!snap.exists){await auth.signOut();toast("No surveyor registration found for this email. Please register first.");return}
+profile=snap.data();loadProfile(profile.data);fileStore={};stage=0;mode="portal";view="dash";showView();window.scrollTo({top:0})}
+catch(e){console.error(e);toast(loginMsg(e))}finally{btn.disabled=false;btn.textContent="Login"}}
+async function forgotPassword(){const em=document.getElementById("lgEmail").value.trim();if(!em){toast("Enter your email above, then click Forgot password.");return}try{await auth.sendPasswordResetEmail(em);toast("Password reset link sent to "+em)}catch(e){toast(loginMsg(e))}}
+function logout(){auth.signOut().finally(()=>location.reload())}
+function toLogin(){mode="login";showView()}
+function toRegister(){mode="register";view="form";stage=0;emailVerified=false;emailLinkSent=false;verifiedEmail="";verifiedPw="";mobileVerified=false;mobileOTPConfirmation=null;render();showView();window.scrollTo({top:0})}
+function openEdit(){go(0)}
+function goUpload(i){go(i);setTimeout(()=>{const u=document.querySelector("#body .upload");if(u)u.scrollIntoView({behavior:"smooth",block:"center"})},350)}
+let pendingReplace=null;
+function replaceDoc(i,k){pendingReplace={i,k};const el=document.getElementById("replaceInput");el.value="";el.click()}
+document.getElementById("replaceInput").addEventListener("change",async e=>{
+const f=e.target.files[0],pr=pendingReplace;if(!f||!pr)return;
+if(f.size>10*1024*1024){toast("File too large. Maximum size is 10 MB.");return}
+const user=auth.currentUser;if(!user){toast("Session expired. Please login again.");return}
+if(submitting)return;submitting=true;toast("Uploading "+f.name+"…");
+try{
+const sk=stageKeys[pr.i],sec=JSON.parse(JSON.stringify((profile.data&&profile.data[sk])||{}));
+const safe=f.name.replace(/[^\w.\-]+/g,"_"),path=`${COLLECTION}/${user.uid}/${pr.k.replace(/\./g,"_")}_${Date.now()}_${safe}`;
+const snap=await storage.ref(path).put(f,{contentType:f.type||"application/octet-stream"});
+setFileMeta(sec,pr.k,{name:f.name,path,url:await snap.ref.getDownloadURL(),size:f.size,type:f.type||""});
+const newData={...(profile.data||{}),[sk]:sec};
+await db.collection(COLLECTION).doc(user.uid).update({["data."+sk]:sec,fileCount:countFiles(newData),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+profile={...profile,data:newData,updatedAt:null};loadProfile(newData);
+toast("Document replaced successfully.");renderPortal();
+}catch(err){console.error(err);toast(({"permission-denied":"Permission denied. Please check Firestore rules.","storage/unauthorized":"Upload not permitted. Please check Storage rules.","auth/network-request-failed":"Network error. Please try again."})[err.code]||("Replace failed: "+(err.message||err.code)))}
+finally{submitting=false;pendingReplace=null}});
+function toDash(){if(view==="form")save(false);view="dash";showView();window.scrollTo({top:0,behavior:"smooth"})}
+async function saveProfile(){
+if(submitting)return;save(false);
+const user=auth.currentUser;if(!user){toast("Session expired. Please login again.");return}
+submitting=true;setBusy(true,"Saving…");
+try{
+const all={},list=[];
+stageKeys.forEach((k,i)=>{const d=draftMem[i]||{};all[k]=JSON.parse(JSON.stringify({...(d.values||{}),...(d.repeats||{})}));Object.entries(existing[i]||{}).forEach(([key,meta])=>setFileMeta(all[k],key,meta));Object.entries(fileStore[i]||{}).forEach(([key,file])=>list.push({k,key,file}))});
+delete all.personal.password;
+for(let n=0;n<list.length;n++){const it=list[n];setBusy(true,`Uploading ${n+1}/${list.length}…`);const safe=it.file.name.replace(/[^\w.\-]+/g,"_"),path=`${COLLECTION}/${user.uid}/${it.key.replace(/\./g,"_")}_${Date.now()}_${safe}`;const snap=await storage.ref(path).put(it.file,{contentType:it.file.type||"application/octet-stream"});setFileMeta(all[it.k],it.key,{name:it.file.name,path,url:await snap.ref.getDownloadURL(),size:it.file.size,type:it.file.type||""})}
+setBusy(true,"Saving profile…");
+const p=all.personal;
+await db.collection(COLLECTION).doc(user.uid).update({data:all,fileCount:countFiles(all),fullName:p.full_name||"",mobile:p.mobile||"",residenceCountry:p.residence_country||"",currentCity:p.current_city||"",updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+profile={...profile,data:all,fullName:p.full_name||"",updatedAt:null};loadProfile(all);fileStore={};
+toast("Profile updated successfully.");view="dash";showView();window.scrollTo({top:0,behavior:"smooth"});
+}catch(err){console.error(err);toast(({"permission-denied":"Permission denied. Please check Firestore rules (owner update).","storage/unauthorized":"Upload not permitted. Please check Storage rules.","auth/network-request-failed":"Network error. Please try again."})[err.code]||("Save failed: "+(err.message||err.code)))}
+finally{submitting=false;setBusy(false)}}
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&mode==="login"&&e.target.matches("#lgEmail,#lgPass"))doLogin()});
+document.addEventListener("input",e=>{if(e.target.matches("input,select,textarea")){updateProgress();document.getElementById("saveStatus").textContent="Unsaved changes"}});document.addEventListener("change",e=>{if(e.target.matches("input,select,textarea")){updateProgress();if(e.target.type==="file")fileChosen(e.target)}});showView();
+</script></body></html>
