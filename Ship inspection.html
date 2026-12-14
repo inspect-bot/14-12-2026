@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GoodMore | Surveyor Registration</title>
+<title>GoodMore Maritime · Surveyor Registration</title>
 <style>
 :root{--navy:#10283f;--navy2:#183c59;--blue:#286f9e;--teal:#16a39b;--ink:#203243;--muted:#718293;--line:#e2e9ee;--bg:#f3f6f9;--white:#fff;--soft:#eef6fa;--green:#19835e;--red:#bd4d4d;--amber:#b7791f;--shadow:0 12px 32px #183a5514}
 *{box-sizing:border-box}
@@ -135,6 +135,17 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 .toast.show{opacity:1;transform:none}
 .smallprint{font-size:9px;color:#6f808d;margin-top:12px}
 
+/* Verification (email link + mobile OTP) styles */
+.otp-row{display:flex;gap:8px;align-items:flex-end;margin-top:6px;flex-wrap:wrap}
+.otp-row input{flex:1;min-width:150px}
+.otp-row .btn{white-space:nowrap;padding:9px 14px}
+.otp-status{font-size:10px;margin-top:4px;font-weight:700}
+.otp-status.ok{color:var(--green)}
+.otp-status.wait{color:var(--amber)}
+.otp-status.err{color:var(--red)}
+.verified-badge{display:inline-flex;align-items:center;gap:4px;background:#e1f5ec;color:var(--green);font-size:10px;font-weight:800;padding:3px 8px;border-radius:20px;margin-left:6px}
+#recaptcha-container{margin:8px 0}
+
 @media(max-width:900px){.hero{grid-template-columns:1fr}.ring{justify-self:start}.top{padding:0 17px}}
 @media(max-width:600px){.topright .help{display:none}.hero{padding:20px}.hero h1{font-size:22px}.grid{grid-template-columns:1fr}.field.full,.sect,.note{grid-column:auto}.checks{grid-template-columns:repeat(2,minmax(0,1fr))}.panelhead,.panelbody{padding:17px}.panelfoot{padding:13px 17px}.reqnote{display:none}.formbar h1{font-size:17px}}
 
@@ -203,10 +214,14 @@ body.usephoto .bg svg{display:none}
 .layout{align-items:start}
 .side{position:sticky;top:68px;height:calc(100vh - 68px);overflow-y:auto;align-self:start}
 @media(max-width:900px){.side{position:static;height:auto;overflow:visible}}
+.cardbtns{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid #edf1f4;padding-top:11px}
+.cardbtns .btn{flex:1;min-width:110px}
+.docbtns{display:flex;gap:10px;align-items:center}
+.docbtns .btn{padding:6px 12px}
 </style></head>
 <body>
 
-<!-- Blurred animated surveyor scene (to use a real photo: add class "usephoto" on <body> and set --photo:url(your-image.jpg) in .bg) -->
+<!-- Blurred animated surveyor scene -->
 <div class="bg" aria-hidden="true">
 <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -233,8 +248,8 @@ body.usephoto .bg svg{display:none}
 <g fill="#ffd36e" opacity=".85"><rect x="1225" y="450" width="16" height="9"/><rect x="1250" y="450" width="16" height="9"/><rect x="1275" y="450" width="16" height="9"/><rect x="1300" y="450" width="16" height="9"/><rect x="1245" y="502" width="12" height="8"/><rect x="1275" y="502" width="12" height="8"/><rect x="1305" y="502" width="12" height="8"/></g>
 <rect x="1272" y="400" width="36" height="44" fill="#0a1a2b"/><rect x="1272" y="410" width="36" height="8" fill="#6c3a2c"/>
 </g>
-<g class="wave" fill="#1d4f6c" opacity=".4"><path d="M0 668q50-20 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0v300H0z"/></g>
-<g class="wave w2" fill="#082a44" opacity=".65"><path d="M-400 740q50-20 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0v300H-400z"/></g>
+<g class="wave" fill="#1d4f6c" opacity=".4"><path d="M0 668q50-20 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0v300H0z"/></g>
+<g class="wave w2" fill="#082a44" opacity=".65"><path d="M-400 740q50-20 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0v300H-400z"/></g>
 <!-- surveyor silhouette -->
 <g transform="translate(90 230)" fill="#06142a" stroke="#e9a96e" stroke-opacity=".35" stroke-width="3">
 <path d="M30 700C30 540 120 440 210 440C300 440 390 540 390 700Z"/>
@@ -266,14 +281,14 @@ body.usephoto .bg svg{display:none}
 <main class="main">
 
 <div id="portalDash" class="hide">
-<section class="hero"><div><div class="eyebrow">Welcome back</div><h1 id="pdName"></h1><p>View your registered details, upload or replace documents and keep your profile current.</p><div class="stats" id="dashStats"></div><button class="btn primary cta" onclick="openEdit()">Edit profile details</button></div>
+<section class="hero"><div><div class="eyebrow">Welcome back</div><h1 id="pdName"></h1><p>View your registered details, upload or replace documents and keep your profile current.</p><div class="stats" id="dashStats"></div></div>
 <div class="ring" id="dashRing"><div><strong id="dashPct">0%</strong><small>Profile complete</small></div></div></section>
 <div class="secthead"><h2>Registered details</h2><span>Select a section to view or edit</span></div><div class="cards" id="dashCards"></div>
 <div class="secthead" style="margin-top:22px"><h2>Uploaded documents</h2><span id="docCount"></span></div><div id="docList"></div>
 </div>
 
 <div id="formWrap">
-<div class="welcome"><div><div class="eyebrow" style="color:#6d8da1">GOODMORE / SURVEYOR NETWORK</div><h1 id="fTitle">Surveyor Registration</h1><p id="fDesc"></p></div><div class="saved" id="saveStatus"></div></div>
+<div class="welcome"><div><div class="eyebrow" style="color:#6d8da1"></div><h1 id="fTitle">Surveyor Registration</h1><p id="fDesc"></p></div><div class="saved" id="saveStatus"></div></div>
 <div class="progress"><div class="phead">Profile completion <span id="pct">0%</span></div><div class="track"><div class="bar" id="bar"></div></div></div>
 <section class="panel"><div class="panelhead"><div><h2 id="title"></h2><p id="desc"></p></div><div class="reqnote"><span class="req">*</span> Required fields</div></div><div class="panelbody" id="body"></div><div class="panelfoot"><button class="btn secondary" id="prev" onclick="move(-1)">← Previous</button><div class="actions"><button class="btn secondary" id="saveBtn" onclick="saveBtn()">Save draft</button><button class="btn primary" id="next" onclick="move(1)">Continue →</button></div></div></section>
 <div class="smallprint">GoodMore will verify submitted documents and may request additional evidence. Only enter information that is accurate and can be substantiated.</div>
@@ -281,6 +296,9 @@ body.usephoto .bg svg{display:none}
 
 </main></div>
 <div class="toast" id="toast"></div>
+<input type="file" id="replaceInput" class="hide" accept=".pdf,.jpg,.jpeg,.png">
+<div id="recaptcha-container"></div>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -306,9 +324,15 @@ const N=t=>({note:t});
 const fields={
 personal:[
 S("01 · Registration & login"),
-F("Email ID","email","email",[],true,"name@example.com"),F("Mobile number","mobile","tel",[],true,"Include country code"),
-F("Password","password","password",[],true,"Create a secure password"),F("Country of residence","residence_country","text",[],true),
-F("Current city","current_city","text",[],true),F("Preferred communication language","language","select",["English","Hindi","Arabic","French","Spanish","Other"]),
+F("Email ID","email","email",[],true,"name@example.com"),
+// Email verification link UI is injected after this field
+F("Mobile number","mobile","tel",[],true,"Include country code e.g. +919876543210"),
+// Mobile OTP UI is injected after this field
+// F("Password","password","password",[],true,"Create a secure password (min 6 chars)"),
+// F("Confirm Password","confirm_password","password",[],true,"Re-enter the same password"),
+F("Country of residence","residence_country","text",[],true),
+F("Current city","current_city","text",[],true),
+F("Preferred communication language","language","select",["English","Hindi","Arabic","French","Spanish","Other"]),
 S("02 · Personal details"),
 F("Full legal name","full_name","text",[],true,"As shown on passport"),U("Photograph","photograph"),F("Date of birth","dob","date"),F("Nationality","nationality"),
 F("Gender","gender","select",["Male","Female","Prefer not to say","Other"]),F("Residential address","address","textarea"),F("City","city"),F("State / Province","state"),F("Country","country"),F("PIN / ZIP code","postal"),
@@ -411,6 +435,7 @@ C("Equipment documents","equipment_checklist",["Equipment list","Calibration cer
 C("Other documents","other_checklist",["Professional references","NDA","Code of Conduct declaration","Conflict-of-interest declaration"])
 ]
 };
+
 let stage=0;const data={};
 const firebaseConfig={
 apiKey:"AIzaSyB0JQmRoFa1XJyB4qHls6tntZ8xfLalyAw",
@@ -428,32 +453,403 @@ const stageKeys=["personal","education","training","experience","survey","accred
 const UPLOAD_HINT="PDF, JPG or PNG · max 10 MB";
 let draftMem={},fileStore={},secret={password:""},submitting=false;
 let mode="login",view="form",maxStage=0,profile=null,existing={};
+
+// ========== VERIFICATION STATE ==========
+let emailVerified = false;        // true once Firebase confirms the email link was opened
+let emailLinkSent = false;        // verification link has been sent (waiting for the user)
+let verifiedEmail = "";           // email that was verified
+let verifiedPw = "";              // password used for the verified account
+let emailLinkCooldown = null;     // resend countdown timer
+let mobileOTPConfirmation = null; // Firebase confirmationResult
+let mobileVerified = false;
+let recaptchaVerifier = null;
+
 try{draftMem=JSON.parse(localStorage.getItem("goodmoreRegistration")||"{}")}catch(e){}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function renderField(f){if(f.section)return `<div class="sect">${esc(f.section)}</div>`;if(f.note)return `<div class="note">${esc(f.note)}</div>`;if(f.repeat)return renderRepeat(f);if(f.type==="checks")return `<div class="field full"><label>${esc(f.label)}</label><div class="checks">${f.items.map((v,i)=>`<label class="check"><input type="checkbox" name="${esc(f.name)}" value="${esc(v)}"> ${esc(v)}</label>`).join("")}</div></div>`;if(f.type==="file")return `<div class="field"><label>${esc(f.label)}</label><div class="upload"><strong>＋ Upload file</strong><small>${UPLOAD_HINT}</small><input type="file" name="${esc(f.name)}" accept=".pdf,.jpg,.jpeg,.png"></div></div>`;let control=f.type==="select"?`<select name="${esc(f.name)}" ${f.required?"required":""}><option value="">Select ${esc(f.label.toLowerCase())}</option>${f.opts.map(o=>`<option>${esc(o)}</option>`).join("")}</select>`:f.type==="textarea"?`<textarea name="${esc(f.name)}" placeholder="${esc(f.placeholder||"")}"></textarea>`:`<input type="${esc(f.type)}" name="${esc(f.name)}" placeholder="${esc(f.placeholder||"")}" ${f.required?"required":""} ${f.type==="password"?'minlength="6" autocomplete="new-password"':""}>`;return `<div class="field"><label>${esc(f.label)}${f.required?' <span class="req">*</span>':""}</label>${control}</div>`}
-function renderRepeat(f){return `<div class="field full"><div class="repeat-wrap" data-repeat-wrap="${f.name}"><div class="repeat" data-template="${f.name}"><div class="rhead"><b>${esc(f.repeat)} 1</b><button type="button" class="remove" onclick="removeRepeat(this)">Remove</button></div><div class="grid">${f.fields.map(renderField).join("")}</div></div></div><button type="button" class="add" onclick="addRepeat('${f.name}')">＋ Add ${esc(f.repeat.toLowerCase())}</button></div>`}
-function render(){document.getElementById("nav").innerHTML=stages.slice(0,mode==="portal"?9:10).map((s,i)=>`<button class="step ${i===stage?"active":""} ${i<stage?"done":""}" onclick="go(${i})"><span class="n">${i<stage?"✓":String(i+1).padStart(2,"0")}</span><span class="st">${s[0]}<small>${i===stage?"Currently viewing":i<stage?"Visited":"Not started"}</small></span></button>`).join("");document.getElementById("title").textContent=String(stage+1).padStart(2,"0")+" — "+stages[stage][0];document.getElementById("desc").textContent=stages[stage][1];document.getElementById("body").innerHTML=`<div class="grid">${(fields[["personal","education","training","experience","survey","accreditation","equipment","availability","declarations"][stage]]||[]).filter(f=>!(mode==="portal"&&f.name==="password")).map(renderField).join("")}${stage===9?`<div class="note">Your profile will move through the GoodMore verification workflow: Submitted → Document Check → Reference Check → Technical Interview → Competency Assessment → Approved → Active.</div><div class="review"><b>GoodMore approval review</b><span>Identity · CoC · STCW · Sea service · Survey experience · Accreditation · Equipment · Calibration · References · NDA · Conflict of interest.</span></div><div class="review"><b>Assignment eligibility</b><span>GoodMore should match qualifications, vessel experience, survey scope, availability, travel documents and valid equipment to each assignment. Qualifications are competency-driven; not every certificate is mandatory for every surveyor.</span></div><label class="check"><input type="checkbox" id="confirmSubmit"> I confirm the information provided is accurate and I agree to submit my profile for GoodMore verification.</label>`:""}</div>`;document.getElementById("prev").disabled=stage===0;document.getElementById("next").textContent=nextLabel();restoreStage();showExisting();lockEmail();updateProgress();const act=document.querySelector("#nav .step.active");if(act&&act.scrollIntoView)act.scrollIntoView({block:"nearest",inline:"center"})}
+
+function renderField(f){
+  if(f.section)return `<div class="sect">${esc(f.section)}</div>`;
+  if(f.note)return `<div class="note">${esc(f.note)}</div>`;
+  if(f.repeat)return renderRepeat(f);
+  if(f.type==="checks")return `<div class="field full"><label>${esc(f.label)}</label><div class="checks">${f.items.map((v,i)=>`<label class="check"><input type="checkbox" name="${esc(f.name)}" value="${esc(v)}"> ${esc(v)}</label>`).join("")}</div></div>`;
+  if(f.type==="file")return `<div class="field"><label>${esc(f.label)}</label><div class="upload"><strong>+ Upload file</strong><small>${UPLOAD_HINT}</small><input type="file" name="${esc(f.name)}" accept=".pdf,.jpg,.jpeg,.png"></div></div>`;
+
+  let control=f.type==="select"?`<select name="${esc(f.name)}" ${f.required?"required":""}><option value="">Select ${esc(f.label.toLowerCase())}</option>${f.opts.map(o=>`<option>${esc(o)}</option>`).join("")}</select>`:f.type==="textarea"?`<textarea name="${esc(f.name)}" placeholder="${esc(f.placeholder||"")}"></textarea>`:`<input type="${esc(f.type)}" name="${esc(f.name)}" placeholder="${esc(f.placeholder||"")}" ${f.required?"required":""} ${f.type==="password"?'minlength="6" autocomplete="new-password"':""}>`;
+
+  let html = `<div class="field"><label>${esc(f.label)}${f.required?' <span class="req">*</span>':""}</label>${control}</div>`;
+
+  // Verification UI after email and mobile fields (registration mode only)
+  if(mode === "register" && f.name === "email"){
+    html += `
+    <div class="field full" id="emailOtpBox">
+      <div class="otp-row">
+        <button type="button" class="btn secondary" id="sendEmailLinkBtn" onclick="sendEmailLink()">Send verification link</button>
+        <button type="button" class="btn primary" id="checkEmailBtn" onclick="checkEmailVerified()" style="display:none">I have verified</button>
+      </div>
+      <div class="otp-status" id="emailOtpStatus"></div>
+    </div>`;
+  }
+  if(mode === "register" && f.name === "mobile"){
+    html += `
+    <div class="field full" id="mobileOtpBox">
+      <div class="otp-row">
+        <input type="text" id="mobileOtpInput" maxlength="6" placeholder="Enter 6-digit Mobile OTP" inputmode="numeric">
+        <button type="button" class="btn secondary" id="sendMobileOtpBtn" onclick="sendMobileOTP()">Send Mobile OTP</button>
+        <button type="button" class="btn primary" id="verifyMobileOtpBtn" onclick="verifyMobileOTP()" style="display:none">Verify</button>
+      </div>
+      <div class="otp-status" id="mobileOtpStatus"></div>
+    </div>`;
+  }
+  return html;
+}
+
+function renderRepeat(f){return `<div class="field full"><div class="repeat-wrap" data-repeat-wrap="${f.name}"><div class="repeat" data-template="${f.name}"><div class="rhead"><b>${esc(f.repeat)} 1</b><button type="button" class="remove" onclick="removeRepeat(this)">Remove</button></div><div class="grid">${f.fields.map(renderField).join("")}</div></div></div><button type="button" class="add" onclick="addRepeat('${f.name}')">+ Add ${esc(f.repeat.toLowerCase())}</button></div>`}
+
+function render(){
+  document.getElementById("nav").innerHTML=stages.slice(0,mode==="portal"?9:10).map((s,i)=>`<button class="step ${i===stage?"active":""}" onclick="go(${i})"><span class="n">${String(i+1).padStart(2,"0")}</span><span class="st">${s[0]}<small>${i===stage?"Currently viewing":"Click to open"}</small></span></button>`).join("");
+  document.getElementById("title").textContent=String(stage+1).padStart(2,"0")+" — "+stages[stage][0];
+  document.getElementById("desc").textContent=stages[stage][1];
+  document.getElementById("body").innerHTML=`<div class="grid">${(fields[["personal","education","training","experience","survey","accreditation","equipment","availability","declarations"][stage]]||[]).filter(f=>!(mode==="portal"&&(f.name==="password"||f.name==="confirm_password"))).map(renderField).join("")}${stage===9?`<div class="note">Your profile will move through the GoodMore verification workflow: Submitted → Document Check → Reference Check → Technical Interview → Competency Assessment → Approved → Active.</div><div class="review"><b>GoodMore approval review</b><span>Identity · CoC · STCW · Sea service · Survey experience · Accreditation · Equipment · Calibration · References · NDA · Conflict of interest.</span></div><div class="review"><b>Assignment eligibility</b><span>GoodMore should match qualifications, vessel experience, survey scope, availability, travel documents and valid equipment to each assignment. Qualifications are competency-driven; not every certificate is mandatory for every surveyor.</span></div><label class="check"><input type="checkbox" id="confirmSubmit"> I confirm the information provided is accurate and I agree to submit my profile for GoodMore verification.</label>`:""}</div>`;
+  document.getElementById("prev").disabled=stage===0;
+  document.getElementById("next").textContent=nextLabel();
+  restoreStage();
+  showExisting();
+  lockEmail();
+  updateProgress();
+  updateOtpUI(); // restore verification badges
+  const act=document.querySelector("#nav .step.active");
+  if(act&&act.scrollIntoView)act.scrollIntoView({block:"nearest",inline:"center"});
+}
+
+function updateOtpUI(){
+  if(mode !== "register") return;
+  // ----- Email (verification link) -----
+  const eStatus = document.getElementById("emailOtpStatus");
+  const sendBtn = document.getElementById("sendEmailLinkBtn");
+  const chkBtn  = document.getElementById("checkEmailBtn");
+  if(eStatus){
+    if(emailVerified){
+      eStatus.innerHTML = `<span class="verified-badge">Email Verified</span>`;
+      eStatus.className = "otp-status ok";
+      if(sendBtn) sendBtn.style.display = "none";
+      if(chkBtn) chkBtn.style.display = "none";
+    } else if(emailLinkSent){
+      eStatus.textContent = "Verification link sent. Open it from your inbox (check spam too), then click \"I have verified\".";
+      eStatus.className = "otp-status wait";
+      if(sendBtn) sendBtn.style.display = "inline-block";
+      if(chkBtn) chkBtn.style.display = "inline-block";
+    } else {
+      eStatus.textContent = "";
+      eStatus.className = "otp-status";
+      if(sendBtn) sendBtn.style.display = "inline-block";
+      if(chkBtn) chkBtn.style.display = "none";
+    }
+  }
+  // ----- Mobile -----
+  const mStatus = document.getElementById("mobileOtpStatus");
+  const mBtn = document.getElementById("sendMobileOtpBtn");
+  const mVerBtn = document.getElementById("verifyMobileOtpBtn");
+  if(mStatus && mobileVerified){
+    mStatus.innerHTML = `<span class="verified-badge">Mobile Verified</span>`;
+    mStatus.className = "otp-status ok";
+    if(mBtn) mBtn.style.display = "none";
+    if(mVerBtn) mVerBtn.style.display = "none";
+    const inp = document.getElementById("mobileOtpInput");
+    if(inp) inp.style.display = "none";
+  }
+}
+
+// ========== EMAIL VERIFICATION LINK (Firebase built-in, free on Spark plan) ==========
+function formCreds(){
+  return {
+    email: (document.querySelector('input[name="email"]')?.value || "").trim(),
+    pw: document.querySelector('input[name="password"]')?.value || "",
+    cpw: document.querySelector('input[name="confirm_password"]')?.value || ""
+  };
+}
+
+function startLinkCooldown(btn){
+  let left = 60;
+  btn.disabled = true;
+  clearInterval(emailLinkCooldown);
+  emailLinkCooldown = setInterval(() => {
+    left--;
+    if(!document.body.contains(btn)){ clearInterval(emailLinkCooldown); return; }
+    if(left <= 0){
+      clearInterval(emailLinkCooldown);
+      btn.disabled = false;
+      btn.textContent = "Resend link";
+    } else {
+      btn.textContent = "Resend in " + left + "s";
+    }
+  }, 1000);
+}
+
+async function sendEmailLink(){
+  const {email, pw, cpw} = formCreds();
+  if(!email || !email.includes("@")){ toast("Please enter a valid Email ID first"); return; }
+  if(pw.length < 6){ toast("Please enter a password (min 6 characters) first."); return; }
+  if(pw !== cpw){ toast("Password and Confirm Password do not match."); return; }
+
+  const btn = document.getElementById("sendEmailLinkBtn");
+  const status = document.getElementById("emailOtpStatus");
+  btn.disabled = true;
+  btn.textContent = "Sending...";
+  try{
+    let user;
+    try{
+      user = (await auth.createUserWithEmailAndPassword(email, pw)).user;
+    }catch(err){
+      if(err.code !== "auth/email-already-in-use") throw err;
+      // Account exists: reuse it only if the registration was not completed
+      user = (await auth.signInWithEmailAndPassword(email, pw)).user;
+      let done = false;
+      try{ done = (await db.collection(COLLECTION).doc(user.uid).get()).exists; }catch(e){}
+      if(done){
+        await auth.signOut();
+        toast("This email is already registered. Please login.");
+        btn.disabled = false; btn.textContent = "Send verification link";
+        return;
+      }
+    }
+    if(user.emailVerified){
+      emailVerified = true; verifiedEmail = email; verifiedPw = pw;
+      await auth.signOut();
+      toast("Email is already verified");
+      updateOtpUI();
+      return;
+    }
+    await user.sendEmailVerification();
+    await auth.signOut();
+    emailLinkSent = true;
+    toast("Verification link sent to " + email);
+    if(status){
+      status.textContent = "Link sent to " + email + ". Open it from your inbox (check spam too), then click \"I have verified\".";
+      status.className = "otp-status wait";
+    }
+    const chk = document.getElementById("checkEmailBtn");
+    if(chk) chk.style.display = "inline-block";
+    startLinkCooldown(btn);
+  }catch(e){
+    console.error(e);
+    btn.disabled = false;
+    btn.textContent = "Send verification link";
+    const m = {
+      "auth/invalid-credential": "This email is already used with a different password.",
+      "auth/wrong-password": "This email is already used with a different password.",
+      "auth/invalid-email": "Please enter a valid email address.",
+      "auth/weak-password": "Password must be at least 6 characters.",
+      "auth/too-many-requests": "Too many attempts. Please try again later.",
+      "auth/operation-not-allowed": "Email/Password sign-in is not enabled in Firebase Authentication.",
+      "auth/network-request-failed": "Network error. Please try again."
+    }[e.code] || ("Failed to send link: " + (e.message || e.code));
+    toast(m);
+  }
+}
+
+async function checkEmailVerified(){
+  const {email, pw} = formCreds();
+  if(!email || !pw){ toast("Please enter your email and password above."); return; }
+  const btn = document.getElementById("checkEmailBtn");
+  const status = document.getElementById("emailOtpStatus");
+  btn.disabled = true;
+  btn.textContent = "Checking...";
+  try{
+    const user = (await auth.signInWithEmailAndPassword(email, pw)).user;
+    await user.reload();
+    const ok = user.emailVerified;
+    await auth.signOut();
+    if(ok){
+      emailVerified = true; verifiedEmail = email; verifiedPw = pw;
+      toast("Email verified successfully");
+      updateOtpUI();
+    } else {
+      toast("Email not verified yet. Please click the link in your email first.");
+      if(status){ status.textContent = "Not verified yet. Open the link in your email, then try again."; status.className = "otp-status err"; }
+    }
+  }catch(e){
+    console.error(e);
+    toast("Could not check verification: " + (e.message || e.code));
+  }finally{
+    btn.disabled = false;
+    btn.textContent = "I have verified";
+  }
+}
+
+// If the user changes the email after verifying, the verification is cancelled
+document.addEventListener("input", e => {
+  if(mode === "register" && e.target.name === "email" && (emailVerified || emailLinkSent) && e.target.value.trim() !== verifiedEmail){
+    emailVerified = false;
+    emailLinkSent = false;
+    updateOtpUI();
+  }
+});
+
+// ========== MOBILE OTP (Firebase Phone Auth) ==========
+function resetRecaptcha(){
+  if(recaptchaVerifier){ try{ recaptchaVerifier.clear(); }catch(e){} recaptchaVerifier = null; }
+  // Fresh container every time (prevents "already been rendered" error)
+  const old = document.getElementById("recaptcha-container");
+  if(old){
+    const fresh = document.createElement("div");
+    fresh.id = "recaptcha-container";
+    old.replaceWith(fresh);
+  }
+}
+
+async function sendMobileOTP(){
+  const mobileEl = document.querySelector('input[name="mobile"]');
+  const phone = (mobileEl?.value || "").trim().replace(/[\s\-()]/g,"");
+  if(!/^\+\d{8,15}$/.test(phone)){
+    toast("Enter mobile number with country code, e.g. +919876543210");
+    return;
+  }
+  if(location.hostname === "127.0.0.1"){
+    toast("Open this page as http://localhost:PORT (not 127.0.0.1). Firebase blocks 127.0.0.1 for reCAPTCHA.");
+    return;
+  }
+  const btn = document.getElementById("sendMobileOtpBtn");
+  if(btn){ btn.disabled = true; btn.textContent = "Sending..."; }
+
+  try{
+    resetRecaptcha();
+    recaptchaVerifier = new firebase.auth.RecaptchaVerifier("recaptcha-container", { size: "invisible" });
+    await recaptchaVerifier.render();
+    mobileOTPConfirmation = await Promise.race([
+      auth.signInWithPhoneNumber(phone, recaptchaVerifier),
+      new Promise((_, rej) => setTimeout(() => rej({code:"app/timeout", message:"No response from Firebase after 30s. Open F12 > Network and check the sendVerificationCode request."}), 30000))
+    ]);
+    mobileVerified = false;
+    toast("Mobile OTP sent to " + phone);
+    const status = document.getElementById("mobileOtpStatus");
+    if(status){ status.textContent = "OTP sent to " + phone; status.className = "otp-status wait"; }
+    if(btn){ btn.disabled = false; btn.textContent = "Resend OTP"; }
+    const verBtn = document.getElementById("verifyMobileOtpBtn");
+    if(verBtn) verBtn.style.display = "inline-block";
+  }catch(err){
+    console.error("Phone OTP error:", err);
+    resetRecaptcha();
+    if(btn){ btn.disabled = false; btn.textContent = "Send Mobile OTP"; }
+    const msg = {
+      "auth/invalid-phone-number": "Invalid phone number format.",
+      "auth/missing-phone-number": "Please enter your mobile number.",
+      "auth/too-many-requests": "Too many attempts. Try again later.",
+      "auth/quota-exceeded": "SMS quota exceeded. Try later or use a test number.",
+      "auth/captcha-check-failed": "reCAPTCHA failed. Use localhost or your live domain, and check Authorized domains.",
+      "auth/operation-not-allowed": "Phone sign-in is not enabled, or this region is blocked in Firebase.",
+      "auth/unauthorized-domain": "This domain is not authorized in Firebase Authentication settings.",
+      "auth/operation-not-supported-in-this-environment": "Open this page over https:// or localhost, not as a file.",
+      "auth/network-request-failed": "Network error. Disable ad-blocker/VPN and try again.",
+      "auth/internal-error": "Firebase internal error. Check Phone sign-in and SMS region settings.",
+      "app/timeout": "Firebase did not respond in 30s. Check F12 > Network > sendVerificationCode for the reason."
+    }[err.code] || ("Failed to send OTP [" + (err.code || "") + "]: " + (err.message || ""));
+    toast(msg);
+  }
+}
+
+function verifyMobileOTP(){
+  const input = document.getElementById("mobileOtpInput");
+  const otp = (input?.value || "").trim().replace(/\s+/g,"");
+  if(!/^\d{6}$/.test(otp)){ toast("Please enter the 6-digit Mobile OTP"); return; }
+  if(!mobileOTPConfirmation){
+    toast("Please send Mobile OTP first");
+    return;
+  }
+  const verBtn = document.getElementById("verifyMobileOtpBtn");
+  const status = document.getElementById("mobileOtpStatus");
+  if(verBtn){ verBtn.disabled = true; verBtn.textContent = "Verifying..."; }
+
+  mobileOTPConfirmation.confirm(otp)
+    .then(() => {
+      mobileVerified = true;
+      toast("Mobile verified successfully");
+      updateOtpUI();
+      // Sign out the temporary phone-auth user
+      return auth.signOut().catch(()=>{});
+    })
+    .catch((err) => {
+      console.error("Verify OTP error:", err);
+      const msg = {
+        "auth/invalid-verification-code": "Incorrect OTP. Please check the code and try again.",
+        "auth/code-expired": "OTP expired. Click Resend OTP and use the new code.",
+        "auth/missing-verification-code": "Please enter the OTP.",
+        "auth/invalid-verification-id": "Session expired. Click Resend OTP.",
+        "auth/session-expired": "Session expired. Click Resend OTP.",
+        "auth/network-request-failed": "Network error. Please try again."
+      }[err.code] || ("Verification failed [" + (err.code || "") + "]: " + (err.message || ""));
+      toast(msg);
+      if(status){ status.textContent = msg; status.className = "otp-status err"; }
+    })
+    .finally(() => {
+      if(verBtn){ verBtn.disabled = false; verBtn.textContent = "Verify"; }
+    });
+}
+
 function addRepeat(name){const wrap=document.querySelector(`[data-repeat-wrap="${name}"]`),base=wrap.querySelector(".repeat"),clone=base.cloneNode(true);let count=wrap.querySelectorAll(".repeat").length+1;clone.querySelector(".rhead b").textContent=base.querySelector(".rhead b").textContent.replace(/\d+$/,count);clone.querySelectorAll("input,select,textarea").forEach(e=>{if(e.type==="file")e.value="";else if(e.type==="checkbox")e.checked=false;else e.value=""});clone.querySelectorAll(".upload small").forEach(x=>x.textContent=UPLOAD_HINT);wrap.appendChild(clone);updateProgress()}
 function removeRepeat(btn){const all=btn.closest(".repeat-wrap").querySelectorAll(".repeat");if(all.length===1){toast("At least one entry is required in this section.");return}btn.closest(".repeat").remove();updateProgress()}
 function go(i){if(stage<9&&view==="form")save(false);stage=Math.max(0,Math.min(9,i));maxStage=Math.max(maxStage,stage);view="form";showView();render();window.scrollTo({top:0,behavior:"smooth"})}
-function validate(){for(const el of document.querySelectorAll("#body [required]")){if(!el.value.trim()){el.focus();toast("Please complete the required fields before continuing.");return false}if(!el.checkValidity()){el.focus();toast("Please enter a valid value.");return false}}return true}
+
+function validate(){
+  // On first stage during registration, require email link + mobile OTP verification and matching passwords
+  if(mode === "register" && stage === 0){
+    const {email, pw, cpw} = formCreds();
+    if(!emailVerified){
+      toast("Please verify your Email using the link sent to your inbox.");
+      return false;
+    }
+    if(email !== verifiedEmail){
+      emailVerified = false; emailLinkSent = false; updateOtpUI();
+      toast("Email was changed. Please verify the new email again.");
+      return false;
+    }
+    if(!mobileVerified){
+      toast("Please verify your Mobile number with OTP before continuing.");
+      return false;
+    }
+    if(pw.length < 6){
+      toast("Password must be at least 6 characters.");
+      return false;
+    }
+    if(pw !== cpw){
+      toast("Password and Confirm Password do not match.");
+      return false;
+    }
+    if(pw !== verifiedPw){
+      emailVerified = false; emailLinkSent = false; updateOtpUI();
+      toast("Password was changed after verification. Please verify your email again.");
+      return false;
+    }
+  }
+  for(const el of document.querySelectorAll("#body [required]")){
+    if(!el.value.trim()){el.focus();toast("Please complete the required fields before continuing.");return false}
+    if(!el.checkValidity()){el.focus();toast("Please enter a valid value.");return false}
+  }
+  return true;
+}
+
 function move(dir){if(dir>0){if(mode==="portal"&&stage===8){if(validate())saveProfile();return}if(stage===9){submitProfile();return}if(!validate())return;save(false)}go(stage+dir)}
 function updateProgress(){let inputs=[...document.querySelectorAll("#body input:not([type=file]),#body select,#body textarea")];let filled=inputs.filter(e=>e.type==="checkbox"?e.checked:e.value.trim()).length;let pct=Math.min(100,Math.round(stage*10+Math.min(9,inputs.length?filled/inputs.length*9:0)));document.getElementById("bar").style.width=pct+"%";document.getElementById("pct").textContent=pct+"%"}
 function fieldKey(e){const rep=e.closest(".repeat");if(!rep)return e.name;const wrap=rep.closest(".repeat-wrap");return wrap.dataset.repeatWrap+"."+[...wrap.querySelectorAll(".repeat")].indexOf(rep)+"."+e.name}
-function collect(){let out={stage,values:{},repeats:{}};document.querySelectorAll("#body input:not([type=file]),#body select,#body textarea").forEach(e=>{if(!e.name)return;if(e.type==="password"){secret.password=e.value;return}const rep=e.closest(".repeat");if(rep){const wrap=rep.closest(".repeat-wrap"),rn=wrap.dataset.repeatWrap,idx=[...wrap.querySelectorAll(".repeat")].indexOf(rep);out.repeats[rn]??=[];out.repeats[rn][idx]??={};out.repeats[rn][idx][e.name]=e.value;return}if(e.type==="checkbox"){out.values[e.name]??=[];if(e.checked)out.values[e.name].push(e.value)}else out.values[e.name]=e.value});const files={};document.querySelectorAll("#body input[type=file]").forEach(e=>{if(e.files[0])files[fieldKey(e)]=e.files[0]});fileStore[stage]=files;return out}
+function collect(){let out={stage,values:{},repeats:{}};document.querySelectorAll("#body input:not([type=file]),#body select,#body textarea").forEach(e=>{if(!e.name)return;if(e.name==="password"){secret.password=e.value;return}if(e.name==="confirm_password"){return}const rep=e.closest(".repeat");if(rep){const wrap=rep.closest(".repeat-wrap"),rn=wrap.dataset.repeatWrap,idx=[...wrap.querySelectorAll(".repeat")].indexOf(rep);out.repeats[rn]??=[];out.repeats[rn][idx]??={};out.repeats[rn][idx][e.name]=e.value;return}if(e.type==="checkbox"){out.values[e.name]??=[];if(e.checked)out.values[e.name].push(e.value)}else out.values[e.name]=e.value});const files={};document.querySelectorAll("#body input[type=file]").forEach(e=>{if(e.files[0])files[fieldKey(e)]=e.files[0]});fileStore[stage]=files;return out}
 function save(show){if(view!=="form")return;if(stage>8){if(show)toast("Draft is already saved.");return}draftMem[stage]=collect();try{if(mode==="register")localStorage.setItem("goodmoreRegistration",JSON.stringify(draftMem));document.getElementById("saveStatus").textContent="Draft saved on this device";if(show)toast("Draft saved in this browser. Uploaded files are kept until you close this page.")}catch(e){if(show)toast("Browser storage is unavailable.")}}
 function restoreStage(){const d=draftMem[stage];if(!d)return;try{Object.entries(d.repeats||{}).forEach(([rn,list])=>{const wrap=document.querySelector(`[data-repeat-wrap="${rn}"]`);if(!wrap||!Array.isArray(list))return;while(wrap.querySelectorAll(".repeat").length<list.length)addRepeat(rn);wrap.querySelectorAll(".repeat").forEach((rep,i)=>{Object.entries(list[i]||{}).forEach(([n,v])=>{const el=rep.querySelector(`[name="${CSS.escape(n)}"]`);if(el&&el.type!=="file"&&el.type!=="password")el.value=v})})});Object.entries(d.values||{}).forEach(([name,val])=>{let els=[...document.querySelectorAll(`[name="${CSS.escape(name)}"]`)].filter(e=>!e.closest(".repeat"));if(!els.length||els[0].type==="file"||els[0].type==="password")return;if(els[0].type==="checkbox"){els.forEach(el=>el.checked=Array.isArray(val)&&val.includes(el.value))}else els[0].value=val});const inputs=[...document.querySelectorAll("#body input[type=file]")];Object.entries(fileStore[stage]||{}).forEach(([k,file])=>{const el=inputs.find(x=>fieldKey(x)===k);if(!el)return;try{const dt=new DataTransfer();dt.items.add(file);el.files=dt.files;fileChosen(el,true)}catch(e){}})}catch(e){console.error(e)}}
 function fileChosen(el,quiet){const f=el.files[0],small=el.closest(".upload").querySelector("small");if(!f){small.textContent=UPLOAD_HINT;return}if(f.size>10*1024*1024){el.value="";small.textContent=UPLOAD_HINT;toast("File too large. Maximum size is 10 MB.");return}small.textContent="Selected: "+f.name;if(!quiet)toast(f.name)}
 function setBusy(b,msg){document.getElementById("next").disabled=b;document.getElementById("prev").disabled=b||stage===0;document.getElementById("next").textContent=b?(msg||"Submitting…"):nextLabel()}
 function setFileMeta(obj,key,meta){const p=key.split(".");if(p.length===1){obj[p[0]]=meta;return}const [rn,idx,n]=p;obj[rn]??=[];obj[rn][idx]??={};obj[rn][idx][n]=meta}
-async function getUser(email,pw){try{return (await auth.createUserWithEmailAndPassword(email,pw)).user}catch(err){if(err.code!=="auth/email-already-in-use")throw err;let u;try{u=(await auth.signInWithEmailAndPassword(email,pw)).user}catch(e){throw err}let done=false;try{done=(await db.collection(COLLECTION).doc(u.uid).get()).exists}catch(e){}if(done){await auth.signOut();throw {code:"app/already-submitted"}}return u}}
+async function getUser(email,pw){try{return (await auth.createUserWithEmailAndPassword(email,pw)).user}catch(err){if(err.code!=="auth/email-already-in-use")throw err;let u;try{u=(await auth.signInWithEmailAndPassword(email,pw)).user}catch(e){throw e}let done=false;try{done=(await db.collection(COLLECTION).doc(u.uid).get()).exists}catch(e){}if(done){await auth.signOut();throw {code:"app/already-submitted"}}return u}}
 async function submitProfile(){
 if(submitting)return;
 if(!document.getElementById("confirmSubmit")?.checked){toast("Please confirm the declaration before submitting.");return}
+// Final check for verification
+if(mode === "register" && (!emailVerified || !mobileVerified)){
+  toast("Email and Mobile must be verified before submission.");
+  go(0);
+  return;
+}
 const all={},list=[];
 stageKeys.forEach((k,i)=>{const d=draftMem[i]||{};all[k]={...(d.values||{}),...(d.repeats||{})};Object.entries(fileStore[i]||{}).forEach(([key,file])=>list.push({k,key,file}))});
 delete all.personal.password;
-for(let i=0;i<stageKeys.length;i++)for(const f of fields[stageKeys[i]]){if(!f.required||f.section||f.note||f.repeat)continue;const v=f.name==="password"?secret.password:all[stageKeys[i]][f.name];if(!v||!String(v).trim()){go(i);toast(`Please complete "${f.label}" in ${stages[i][0]}.`);return}}
+for(let i=0;i<stageKeys.length;i++)for(const f of fields[stageKeys[i]]){if(!f.required||f.section||f.note||f.repeat||f.name==="confirm_password")continue;const v=f.name==="password"?secret.password:all[stageKeys[i]][f.name];if(!v||!String(v).trim()){go(i);toast(`Please complete "${f.label}" in ${stages[i][0]}.`);return}}
 submitting=true;setBusy(true,"Creating account…");
 try{
 const email=String(all.personal.email).trim();
@@ -461,8 +857,21 @@ const user=await getUser(email,secret.password);
 for(let n=0;n<list.length;n++){const it=list[n];setBusy(true,`Uploading ${n+1}/${list.length}…`);const safe=it.file.name.replace(/[^\w.\-]+/g,"_"),path=`${COLLECTION}/${user.uid}/${it.key.replace(/\./g,"_")}_${Date.now()}_${safe}`;const snap=await storage.ref(path).put(it.file,{contentType:it.file.type||"application/octet-stream"});setFileMeta(all[it.k],it.key,{name:it.file.name,path,url:await snap.ref.getDownloadURL(),size:it.file.size,type:it.file.type||""})}
 setBusy(true,"Saving profile…");
 const p=all.personal;
-await db.collection(COLLECTION).doc(user.uid).set({uid:user.uid,email,fullName:p.full_name||"",mobile:p.mobile||"",residenceCountry:p.residence_country||"",currentCity:p.current_city||"",status:"Submitted",data:all,fileCount:list.length,submittedAt:firebase.firestore.FieldValue.serverTimestamp()});
-finishSubmit(user.uid);
+await db.collection(COLLECTION).doc(user.uid).set({
+  uid:user.uid,
+  email,
+  fullName:p.full_name||"",
+  mobile:p.mobile||"",
+  residenceCountry:p.residence_country||"",
+  currentCity:p.current_city||"",
+  status:"Submitted",
+  emailVerified: true,
+  mobileVerified: true,
+  data:all,
+  fileCount:list.length,
+  submittedAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+finishSubmit(user.uid,email);
 }catch(err){
 console.error(err);
 const m={"auth/weak-password":"Password must be at least 6 characters.","auth/invalid-email":"Please enter a valid email address.","auth/email-already-in-use":"This email is already registered. Use a different email.","auth/operation-not-allowed":"Email/Password sign-in is not enabled in Firebase Authentication.","app/already-submitted":"A registration with this email was already submitted.","permission-denied":"Permission denied. Please check Firestore rules.","storage/unauthorized":"Upload not permitted. Please check Storage rules.","auth/network-request-failed":"Network error. Please try again."};
@@ -470,24 +879,28 @@ if(["auth/weak-password","auth/invalid-email","auth/email-already-in-use"].inclu
 toast(m[err.code]||("Submission failed: "+(err.message||err.code)));
 }finally{submitting=false;if(document.getElementById("next"))setBusy(false)}
 }
-function finishSubmit(uid){
-try{localStorage.removeItem("goodmoreRegistration")}catch(e){}
-draftMem={};fileStore={};secret.password="";
-view="form";showView();
-document.getElementById("bar").style.width="100%";document.getElementById("pct").textContent="100%";document.getElementById("saveStatus").textContent="Submitted";document.getElementById("nav").innerHTML="";
-document.querySelector(".panel").innerHTML=`<div class="panelbody" style="text-align:center;padding:55px 25px"><div style="font-size:44px;color:var(--green)">✓</div><h2 style="color:var(--navy);margin:10px 0 6px">Registration submitted</h2><p style="color:var(--muted);margin:0 0 14px">Your profile has been sent to GoodMore for verification. We will contact you on your registered email.</p><div class="review" style="display:inline-block;text-align:left"><b>Reference ID</b><span>${esc(uid)}</span></div><div style="margin-top:18px"><button class="btn primary" onclick="location.reload()">Go to login</button></div></div>`;
-auth.signOut().catch(()=>{});
-window.scrollTo({top:0,behavior:"smooth"})}
-function toast(msg){let t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
+function finishSubmit(uid,email){
+  try{localStorage.removeItem("goodmoreRegistration")}catch(e){}
+  draftMem={};fileStore={};existing={};profile=null;secret.password="";
+  emailVerified=false;emailLinkSent=false;verifiedEmail="";verifiedPw="";mobileVerified=false;mobileOTPConfirmation=null;
+  auth.signOut().catch(()=>{});
+  stage=0;maxStage=0;view="form";mode="login";
+  showView();
+  document.getElementById("lgEmail").value=email||"";
+  document.getElementById("lgPass").value="";
+  window.scrollTo({top:0});
+  toast("Registration submitted successfully. Please login.");
+}
+function toast(msg){let t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3200)}
 
 /* ---------- Login + Portal ---------- */
 const REPEATS=new Set(),LABELS={};
 stageKeys.forEach(k=>fields[k].forEach(f=>{if(f.repeat){REPEATS.add(f.name);f.fields.forEach(x=>{if(x.type==="file")LABELS[x.name]=f.repeat+" · "+x.label})}else if(f.type==="file")LABELS[f.name]=f.label}));
-const ICONS=["👤","🎓","📜","⚓","🔍","🏅","🛠️","🌍","✍️"];
+const ICONS=["01","02","03","04","05","06","07","08","09"];
 const isMeta=v=>v&&typeof v==="object"&&!Array.isArray(v)&&"url" in v;
 function countFiles(o){if(isMeta(o))return 1;if(o&&typeof o==="object")return Object.values(o).reduce((a,v)=>a+countFiles(v),0);return 0}
 function docLabel(k){const p=k.split(".");if(p.length===3)return (LABELS[p[2]]||p[2]).replace(" · "," "+(+p[1]+1)+" · ");return LABELS[k]||k}
-function nextLabel(){return mode==="portal"?(stage>=8?"Save changes ✓":"Continue →"):(stage===9?"Submit profile ✓":"Continue →")}
+function nextLabel(){return mode==="portal"?(stage>=8?"Save changes":"Continue"):(stage===9?"Submit profile":"Continue")}
 function saveBtn(){mode==="portal"?saveProfile():save(true)}
 function lockEmail(){if(mode!=="portal")return;const e=document.querySelector('#body input[name="email"]');if(e){e.readOnly=true;e.style.background="#f3f6f9"}}
 function showExisting(){if(mode!=="portal")return;const inputs=[...document.querySelectorAll("#body input[type=file]")];Object.entries(existing[stage]||{}).forEach(([k,m])=>{const el=inputs.find(x=>fieldKey(x)===k);if(!el||el.files[0])return;el.closest(".upload").querySelector("small").innerHTML=`Uploaded: <a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.name)}</a> · choose a new file to replace`})}
@@ -498,12 +911,12 @@ if(mode==="register")t.innerHTML=`<span class="help">Already registered?</span><
 else if(mode==="portal"){const em=(auth.currentUser&&auth.currentUser.email)||"";t.innerHTML=`<span class="help">${esc(em)}</span><div class="avatar">${esc(((profile&&profile.fullName)||em||"S")[0].toUpperCase())}</div>`}
 else t.innerHTML="";
 const P=mode==="portal";const q=id=>document.getElementById(id);
-if(q("fTitle")){q("fTitle").textContent=P?"Edit Profile":"Surveyor Registration";q("fDesc").textContent=P?"Update your registered details, upload or replace documents, then save your changes.":"Enter your professional details, qualifications, experience and availability."}
+if(q("fTitle")){q("fTitle").textContent=P?"Edit Profile":"Surveyor Registration";q("fDesc").textContent=P?"Update your registered details, upload or replace documents, then save your changes.":"Enter your professional details, qualifications, experience and availability. Email link verification and Mobile OTP verification are required."}
 if(q("saveBtn"))q("saveBtn").textContent=P?"Save changes":"Save draft"}
 function renderSide(){const P=mode==="portal";const q=id=>document.getElementById(id);
 q("sideTitle").textContent=P?((profile&&profile.fullName)||"My profile"):"Registration profile";
 q("sideEye").textContent=P?"Surveyor portal · Member":"Surveyor portal";
-q("menu").innerHTML=P?`<button class="step ${view==="dash"?"active":""}" onclick="toDash()"><span class="n">🏠</span><span class="st">Dashboard<small>Overview & documents</small></span></button><button class="step ${view==="form"?"active":""}" onclick="openEdit()"><span class="n">✏️</span><span class="st">Edit Profile<small>Update details & uploads</small></span></button><button class="step" onclick="logout()"><span class="n">⏻</span><span class="st">Logout<small>Sign out securely</small></span></button>`:"";
+q("menu").innerHTML=P?`<button class="step ${view==="dash"?"active":""}" onclick="toDash()"><span class="n">D</span><span class="st">Dashboard<small>Overview & documents</small></span></button><button class="step" onclick="logout()"><span class="n">X</span><span class="st">Logout<small>Sign out securely</small></span></button>`:"";
 q("navLabel").classList.toggle("hide",!(P&&view==="form"));
 q("nav").classList.toggle("hide",P&&view==="dash")}
 function showView(){const L=mode==="login",P=mode==="portal";const q=id=>document.getElementById(id);
@@ -518,9 +931,10 @@ q("pdName").textContent=(profile&&profile.fullName)||"Surveyor";
 q("dashRing").style.setProperty("--p",pct);q("dashPct").textContent=pct+"%";
 let when="—";try{const t=(profile.updatedAt||profile.submittedAt);if(t&&t.toDate)when=t.toDate().toLocaleDateString()}catch(e){}
 q("dashStats").innerHTML=`<div class="stat"><b>${esc((profile&&profile.status)||"Submitted")}</b><span>Verification status</span></div><div class="stat"><b>${secs}/9</b><span>Sections filled</span></div><div class="stat"><b>${docs.length}</b><span>Documents uploaded</span></div><div class="stat"><b>${esc(when)}</b><span>Last updated</span></div>`;
-q("dashCards").innerHTML=rows.map(r=>`<button class="scard" onclick="go(${r.i})"><div class="row"><span class="ico">${ICONS[r.i]}</span><span class="pill ${r.n?"done":""}">${r.n?"Completed":"Not started"}</span></div><h3>${esc(stages[r.i][0])}</h3><p>${esc(stages[r.i][1])}</p><div class="meta">${r.n?r.n+" field"+(r.n>1?"s":"")+" filled · Click to edit":"No details added yet · Click to add"}</div></button>`).join("");
+const dcount={};docs.forEach(d=>{dcount[d.i]=(dcount[d.i]||0)+1});
+q("dashCards").innerHTML=rows.map(r=>`<div class="scard"><div class="row"><span class="ico">${ICONS[r.i]}</span><span class="pill ${r.n?"done":""}">${r.n?"Completed":"Not started"}</span></div><h3>${esc(stages[r.i][0])}</h3><p>${esc(stages[r.i][1])}</p><div class="meta">${r.n?r.n+" field"+(r.n>1?"s":"")+" filled":"No details added yet"} · ${dcount[r.i]||0} document${(dcount[r.i]||0)===1?"":"s"}</div><div class="cardbtns"><button class="btn primary" onclick="go(${r.i})">Edit details</button><button class="btn secondary" onclick="goUpload(${r.i})">Re-upload documents</button></div></div>`).join("");
 q("docCount").textContent=docs.length+" file"+(docs.length===1?"":"s");
-q("docList").innerHTML=docs.length?docs.map(d=>`<div class="doc"><div><b>${esc(docLabel(d.k))}</b><small>${esc(stages[d.i][0])} · ${esc(d.meta.name||"")}</small></div><a href="${esc(d.meta.url)}" target="_blank" rel="noopener">View</a></div>`).join(""):`<div class="docempty">No documents uploaded yet. Use Edit Profile to upload them.</div>`}
+q("docList").innerHTML=docs.length?docs.map(d=>`<div class="doc"><div><b>${esc(docLabel(d.k))}</b><small>${esc(stages[d.i][0])} · ${esc(d.meta.name||"")}</small></div><div class="docbtns"><a href="${esc(d.meta.url)}" target="_blank" rel="noopener">View</a><button class="btn secondary" onclick="replaceDoc(${d.i},'${esc(d.k)}')">Replace</button></div></div>`).join(""):`<div class="docempty">No documents uploaded yet. Use a section card above to upload them.</div>`}
 function loginMsg(e){return({"auth/invalid-credential":"Incorrect email or password.","auth/wrong-password":"Incorrect email or password.","auth/user-not-found":"No account found for this email.","auth/invalid-email":"Please enter a valid email address.","auth/too-many-requests":"Too many attempts. Please try again later.","auth/network-request-failed":"Network error. Please try again.","permission-denied":"Permission denied. Please check Firestore rules."})[e.code]||("Login failed: "+(e.message||e.code))}
 async function doLogin(){const em=document.getElementById("lgEmail").value.trim(),pw=document.getElementById("lgPass").value,btn=document.getElementById("lgBtn");
 if(!em||!pw){toast("Enter your email and password.");return}
@@ -532,8 +946,27 @@ catch(e){console.error(e);toast(loginMsg(e))}finally{btn.disabled=false;btn.text
 async function forgotPassword(){const em=document.getElementById("lgEmail").value.trim();if(!em){toast("Enter your email above, then click Forgot password.");return}try{await auth.sendPasswordResetEmail(em);toast("Password reset link sent to "+em)}catch(e){toast(loginMsg(e))}}
 function logout(){auth.signOut().finally(()=>location.reload())}
 function toLogin(){mode="login";showView()}
-function toRegister(){mode="register";view="form";stage=0;render();showView();window.scrollTo({top:0})}
+function toRegister(){mode="register";view="form";stage=0;emailVerified=false;emailLinkSent=false;verifiedEmail="";verifiedPw="";mobileVerified=false;mobileOTPConfirmation=null;render();showView();window.scrollTo({top:0})}
 function openEdit(){go(0)}
+function goUpload(i){go(i);setTimeout(()=>{const u=document.querySelector("#body .upload");if(u)u.scrollIntoView({behavior:"smooth",block:"center"})},350)}
+let pendingReplace=null;
+function replaceDoc(i,k){pendingReplace={i,k};const el=document.getElementById("replaceInput");el.value="";el.click()}
+document.getElementById("replaceInput").addEventListener("change",async e=>{
+const f=e.target.files[0],pr=pendingReplace;if(!f||!pr)return;
+if(f.size>10*1024*1024){toast("File too large. Maximum size is 10 MB.");return}
+const user=auth.currentUser;if(!user){toast("Session expired. Please login again.");return}
+if(submitting)return;submitting=true;toast("Uploading "+f.name+"…");
+try{
+const sk=stageKeys[pr.i],sec=JSON.parse(JSON.stringify((profile.data&&profile.data[sk])||{}));
+const safe=f.name.replace(/[^\w.\-]+/g,"_"),path=`${COLLECTION}/${user.uid}/${pr.k.replace(/\./g,"_")}_${Date.now()}_${safe}`;
+const snap=await storage.ref(path).put(f,{contentType:f.type||"application/octet-stream"});
+setFileMeta(sec,pr.k,{name:f.name,path,url:await snap.ref.getDownloadURL(),size:f.size,type:f.type||""});
+const newData={...(profile.data||{}),[sk]:sec};
+await db.collection(COLLECTION).doc(user.uid).update({["data."+sk]:sec,fileCount:countFiles(newData),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+profile={...profile,data:newData,updatedAt:null};loadProfile(newData);
+toast("Document replaced successfully.");renderPortal();
+}catch(err){console.error(err);toast(({"permission-denied":"Permission denied. Please check Firestore rules.","storage/unauthorized":"Upload not permitted. Please check Storage rules.","auth/network-request-failed":"Network error. Please try again."})[err.code]||("Replace failed: "+(err.message||err.code)))}
+finally{submitting=false;pendingReplace=null}});
 function toDash(){if(view==="form")save(false);view="dash";showView();window.scrollTo({top:0,behavior:"smooth"})}
 async function saveProfile(){
 if(submitting)return;save(false);
