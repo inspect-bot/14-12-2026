@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gold Crew - News & Circulars</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+  *{box-sizing:border-box;margin:0;}
+  body{
+    background:#F6F4EF;
+    font-family:'Inter',sans-serif;
+    color:#1B2430;
+    min-height:100vh;
+  }
+  :root{
+    --navy:#0E2038;
+    --amber:#E8A33D;
+    --card:#FFFFFF;
+    --slate:#5B6B80;
+    --border:#E2DED2;
+    --radius:14px;
+    --success:#2F9E68;
+    --danger:#D0473A;
+  }
+  .topbar{
+    background:var(--navy);
+    color:#fff;
+    padding:16px 32px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .topbar-left{display:flex;align-items:center;gap:12px;}
+  .topbar-left .dot{
+    width:11px;height:11px;border-radius:50%;
+    background:var(--amber);
+    box-shadow:0 0 0 4px rgba(232,163,61,0.18);
+  }
+  .topbar-left span.brand{font-weight:700;font-size:18px;}
+  .topbar-right .role-pill{
+    background:rgba(255,255,255,0.1);
+    padding:6px 16px;
+    border-radius:30px;
+    font-size:13px;
+    font-weight:500;
+    color:#b6d6f0;
+  }
+  .container{
+    max-width:1100px;
+    margin:0 auto;
+    padding:24px 32px;
+  }
+  .page-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    margin-bottom:24px;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .page-head h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:24px;
+    margin:0 0 4px;
+  }
+  .page-head p{
+    margin:0;
+    color:var(--slate);
+    font-size:14px;
+  }
+
+  .toolbar{
+    display:flex;
+    gap:12px;
+    margin-bottom:14px;
+    flex-wrap:wrap;
+  }
+  .toolbar input{
+    flex:1;min-width:200px;
+    padding:11px 14px;
+    border-radius:10px;
+    border:1px solid var(--border);
+    font-size:14px;
+    background:#fff;
+  }
+
+  /* Audience filter tabs */
+  .aud-tabs{
+    display:flex;
+    gap:8px;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+  }
+  .aud-tab{
+    border:1px solid var(--border);
+    background:#fff;
+    color:var(--slate);
+    padding:7px 16px;
+    border-radius:30px;
+    font-size:12.5px;
+    font-weight:600;
+    cursor:pointer;
+    transition:all .15s;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-family:'Inter',sans-serif;
+  }
+  .aud-tab:hover{border-color:var(--navy);color:var(--navy);}
+  .aud-tab.active{background:var(--navy);color:#fff;border-color:var(--navy);}
+  .aud-tab .cnt{
+    background:rgba(0,0,0,0.08);
+    border-radius:10px;
+    padding:1px 8px;
+    font-size:11px;
+  }
+  .aud-tab.active .cnt{background:rgba(255,255,255,0.2);}
+
+  .btn-primary{
+    background:var(--navy);
+    color:#fff;
+    border:none;
+    padding:10px 20px;
+    border-radius:8px;
+    font-weight:600;
+    font-size:13px;
+    cursor:pointer;
+    transition:background 0.15s;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+  }
+  .btn-primary:hover{background:#152c4d;}
+  .btn-primary:disabled{opacity:.7;cursor:not-allowed;}
+  .btn-danger{
+    background:var(--danger);
+    color:#fff;
+    border:none;
+    padding:6px 14px;
+    border-radius:8px;
+    font-weight:600;
+    font-size:12px;
+    cursor:pointer;
+    transition:background 0.15s;
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+  }
+  .btn-danger:hover{background:#b91c1c;}
+  .btn-edit{
+    background:#3b82f6;
+    color:#fff;
+    border:none;
+    padding:6px 14px;
+    border-radius:8px;
+    font-weight:600;
+    font-size:12px;
+    cursor:pointer;
+    transition:background 0.15s;
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+  }
+  .btn-edit:hover{background:#2563eb;}
+
+  /* News Card */
+  .news-list{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+  .news-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:18px 20px;
+    transition:box-shadow 0.15s;
+  }
+  .news-card:hover{box-shadow:0 4px 14px rgba(0,0,0,0.06);}
+  .news-card .nc-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:12px;
+    margin-bottom:8px;
+    flex-wrap:wrap;
+  }
+  .news-card .nc-title{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:17px;
+    font-weight:700;
+    color:var(--navy);
+    margin:0;
+    flex:1;
+    min-width:200px;
+  }
+  .news-card .nc-date{
+    font-size:11px;
+    color:var(--slate);
+    font-weight:600;
+    white-space:nowrap;
+    padding:4px 10px;
+    background:#f1f0ea;
+    border-radius:20px;
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+  }
+  .news-card .nc-date .posted-ago{
+    color:#9ca3af;
+    font-weight:500;
+  }
+  .news-card .nc-desc{
+    font-size:13.5px;
+    color:#374151;
+    line-height:1.65;
+    white-space:pre-wrap;
+    margin-bottom:12px;
+  }
+  .news-card .nc-foot{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    padding-top:12px;
+    border-top:1px solid #f1f0ea;
+  }
+  .news-card .nc-actions{
+    display:flex;
+    gap:6px;
+  }
+  .file-link{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    color:#2563eb;
+    text-decoration:none;
+    font-weight:600;
+    font-size:12px;
+    padding:5px 12px;
+    border-radius:6px;
+    background:#dbeafe;
+    transition:background 0.2s;
+    margin:0 6px 6px 0;
+  }
+  .file-link:hover{background:#bfdbfe;}
+  .no-file{
+    font-size:12px;
+    color:#9ca3af;
+  }
+  .edited-tag{
+    display:inline-block;
+    font-size:10px;
+    font-weight:600;
+    padding:2px 8px;
+    border-radius:10px;
+    background:#fef3c7;
+    color:#92400e;
+    margin-left:6px;
+  }
+
+  /* Audience badge */
+  .aud-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    font-size:10.5px;
+    font-weight:700;
+    padding:3px 10px;
+    border-radius:12px;
+    margin-left:6px;
+    vertical-align:middle;
+    letter-spacing:.2px;
+  }
+  .aud-badge.crew{background:#dcfce7;color:#166534;}
+  .aud-badge.client{background:#dbeafe;color:#1e40af;}
+  .aud-badge.both{background:#ede9fe;color:#5b21b6;}
+
+  /* Media in card */
+  .media-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+    gap:10px;
+    margin-bottom:12px;
+  }
+  .media-item{
+    position:relative;
+    border-radius:10px;
+    overflow:hidden;
+    background:#0b1220;
+    border:1px solid var(--border);
+    aspect-ratio:16/10;
+  }
+  .media-item img, .media-item video{
+    width:100%;height:100%;
+    object-fit:cover;
+    display:block;
+    cursor:pointer;
+  }
+  .media-item video{cursor:default;object-fit:contain;background:#000;}
+  .media-item .m-tag{
+    position:absolute;top:6px;left:6px;
+    background:rgba(0,0,0,0.6);
+    color:#fff;
+    font-size:10px;
+    padding:2px 8px;
+    border-radius:10px;
+    pointer-events:none;
+  }
+  .doc-row{margin-bottom:6px;}
+
+  .empty-state{
+    text-align:center;
+    padding:60px 20px;
+    color:var(--slate);
+    border:1.5px dashed var(--border);
+    border-radius:var(--radius);
+    background:#fbfaf7;
+  }
+  .empty-state .icon{font-size:34px;margin-bottom:10px;}
+  .empty-state h3{margin:0 0 6px;font-size:15px;}
+
+  /* Modal */
+  .modal-backdrop{
+    position:fixed;inset:0;
+    background:rgba(8,21,39,0.55);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    z-index:50;
+    backdrop-filter:blur(4px);
+  }
+  .modal-backdrop.active{display:flex;}
+  .modal{
+    background:var(--card);
+    border-radius:18px;
+    max-width:620px;
+    width:100%;
+    overflow:hidden;
+    box-shadow:0 40px 80px -20px rgba(0,0,0,0.5);
+  }
+  .modal-head{
+    background:var(--navy);
+    color:#fff;
+    padding:20px 26px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .modal-head h3{margin:0;font-size:17px;}
+  .modal-close{
+    background:rgba(255,255,255,0.12);
+    border:none;color:#fff;
+    width:28px;height:28px;
+    border-radius:8px;
+    font-size:16px;
+    cursor:pointer;
+  }
+  .modal-body{padding:24px;max-height:75vh;overflow-y:auto;}
+
+  .form-group{margin-bottom:16px;}
+  .form-group > label{
+    display:block;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.4px;
+    color:var(--slate);
+    font-weight:700;
+    margin-bottom:6px;
+  }
+  .form-group input[type=text], .form-group textarea{
+    width:100%;
+    padding:11px 14px;
+    border-radius:10px;
+    border:1px solid var(--border);
+    font-size:14px;
+    font-family:'Inter',sans-serif;
+    background:#fff;
+  }
+  .form-group textarea{resize:vertical;min-height:110px;}
+  .form-group input:focus, .form-group textarea:focus{outline:none;border-color:var(--navy);}
+
+  /* Audience picker */
+  .aud-picker{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+  }
+  .aud-opt{
+    position:relative;
+    border:1.5px solid var(--border);
+    border-radius:12px;
+    padding:12px 8px;
+    text-align:center;
+    cursor:pointer;
+    background:#fff;
+    transition:all .15s;
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--slate);
+    display:block;
+  }
+  .aud-opt input{position:absolute;opacity:0;pointer-events:none;}
+  .aud-opt i{display:block;font-size:20px;margin-bottom:6px;}
+  .aud-opt small{display:block;font-weight:500;font-size:10.5px;margin-top:2px;color:#9ca3af;}
+  .aud-opt:hover{border-color:var(--navy);}
+  .aud-opt.selected{border-color:var(--navy);background:#f0f4fa;color:var(--navy);box-shadow:0 0 0 3px rgba(14,32,56,0.08);}
+  .aud-opt.selected small{color:var(--slate);}
+
+  /* Upload area */
+  .form-file-wrap{
+    border:1.5px dashed var(--border);
+    border-radius:10px;
+    padding:18px;
+    text-align:center;
+    background:#fbfaf7;
+    cursor:pointer;
+    transition:background 0.15s;
+    display:block;
+  }
+  .form-file-wrap:hover, .form-file-wrap.drag{background:#f5f3ee;border-color:var(--navy);}
+  .form-file-wrap input[type=file]{display:none;}
+  .form-file-wrap i{font-size:22px;color:var(--slate);margin-bottom:6px;display:block;}
+  .form-file-wrap p{margin:0;font-size:12px;color:var(--slate);}
+
+  /* Previews inside modal */
+  .preview-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(110px,1fr));
+    gap:10px;
+    margin-top:12px;
+  }
+  .pv-item{
+    position:relative;
+    border:1px solid var(--border);
+    border-radius:10px;
+    overflow:hidden;
+    background:#f5f3ee;
+    aspect-ratio:1/1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .pv-item img, .pv-item video{width:100%;height:100%;object-fit:cover;display:block;}
+  .pv-item .pv-doc{
+    text-align:center;
+    padding:6px;
+    font-size:10.5px;
+    color:var(--slate);
+    word-break:break-all;
+  }
+  .pv-item .pv-doc i{font-size:26px;color:#dc2626;display:block;margin-bottom:4px;}
+  .pv-item .pv-x{
+    position:absolute;top:4px;right:4px;
+    width:22px;height:22px;
+    border-radius:50%;
+    border:none;
+    background:rgba(0,0,0,0.65);
+    color:#fff;
+    font-size:12px;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .pv-item .pv-x:hover{background:#dc2626;}
+  .pv-item .pv-badge{
+    position:absolute;bottom:4px;left:4px;
+    font-size:9.5px;
+    background:rgba(0,0,0,0.6);
+    color:#fff;
+    padding:1px 7px;
+    border-radius:8px;
+  }
+  .pv-item .pv-badge.new{background:#059669;}
+  .pv-label{
+    font-size:11px;
+    color:var(--slate);
+    margin-top:12px;
+    font-weight:600;
+  }
+
+  .progress-wrap{
+    display:none;
+    margin-top:14px;
+  }
+  .progress-wrap.show{display:block;}
+  .progress-bar{
+    height:8px;
+    background:#e5e7eb;
+    border-radius:6px;
+    overflow:hidden;
+  }
+  .progress-bar > div{
+    height:100%;
+    width:0%;
+    background:var(--success);
+    transition:width .15s;
+  }
+  .progress-text{font-size:11.5px;color:var(--slate);margin-top:6px;}
+
+  .form-actions{
+    display:flex;
+    gap:10px;
+    justify-content:flex-end;
+    margin-top:20px;
+  }
+
+  /* Lightbox */
+  .lightbox{
+    position:fixed;inset:0;
+    background:rgba(0,0,0,0.88);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:80;
+    padding:24px;
+  }
+  .lightbox.active{display:flex;}
+  .lightbox img{max-width:100%;max-height:100%;border-radius:8px;}
+  .lightbox .lb-close{
+    position:absolute;top:18px;right:22px;
+    background:rgba(255,255,255,0.15);
+    color:#fff;border:none;
+    width:38px;height:38px;border-radius:50%;
+    font-size:18px;cursor:pointer;
+  }
+
+  .toast{
+    position:fixed;
+    bottom:24px;left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--navy);
+    color:#fff;
+    padding:12px 20px;
+    border-radius:10px;
+    font-size:13px;
+    font-weight:500;
+    opacity:0;
+    pointer-events:none;
+    transition:all .25s ease;
+    z-index:90;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .toast.success{background:#059669;}
+  .toast.error{background:#dc2626;}
+
+  @media(max-width:640px){
+    .container{padding:16px;}
+    .topbar{padding:12px 16px;}
+    .page-head h1{font-size:20px;}
+    .aud-picker{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="dot"></div>
+    <span class="brand">Gold Crew</span>
+  </div>
+  <div class="topbar-right">
+    <span class="role-pill"><i class="fas fa-user-shield"></i> Admin</span>
+  </div>
+</div>
+
+<div class="container">
+  <div class="page-head">
+    <div>
+      <h1><i class="fas fa-bullhorn" style="color:var(--amber);margin-right:8px;"></i>News & Circulars</h1>
+      <p>Publish posts, DG circulars & announcements for Crew, Clients or Both</p>
+    </div>
+    <button class="btn-primary" onclick="openPostModal()">
+      <i class="fas fa-plus"></i> New Post
+    </button>
+  </div>
+
+  <div class="toolbar">
+    <input type="text" id="searchInput" placeholder="Search by title or description..." oninput="renderNews()">
+  </div>
+
+  <div class="aud-tabs" id="audTabs">
+    <button class="aud-tab active" data-aud="all" onclick="setAudFilter('all')"><i class="fas fa-layer-group"></i> All <span class="cnt" id="cnt-all">0</span></button>
+    <button class="aud-tab" data-aud="crew" onclick="setAudFilter('crew')"><i class="fas fa-anchor"></i> Crew <span class="cnt" id="cnt-crew">0</span></button>
+    <button class="aud-tab" data-aud="client" onclick="setAudFilter('client')"><i class="fas fa-building"></i> Client <span class="cnt" id="cnt-client">0</span></button>
+    <button class="aud-tab" data-aud="both" onclick="setAudFilter('both')"><i class="fas fa-users"></i> Both <span class="cnt" id="cnt-both">0</span></button>
+  </div>
+
+  <div id="newsContent">
+    <div class="empty-state">
+      <div class="icon"><i class="fas fa-spinner fa-spin"></i></div>
+      <h3>Loading...</h3>
+    </div>
+  </div>
+</div>
+
+<!-- Post/Edit Modal -->
+<div class="modal-backdrop" id="postModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3><i class="fas fa-bullhorn"></i> <span id="modalTitle">New Post</span></h3>
+      <button class="modal-close" onclick="closeModal('postModal')">&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editId" value="">
+
+      <div class="form-group">
+        <label>Post For *</label>
+        <div class="aud-picker" id="audPicker">
+          <label class="aud-opt" data-val="crew">
+            <input type="radio" name="audience" value="crew">
+            <i class="fas fa-anchor"></i> Crew Only
+            <small>Visible to seafarers</small>
+          </label>
+          <label class="aud-opt" data-val="client">
+            <input type="radio" name="audience" value="client">
+            <i class="fas fa-building"></i> Client Only
+            <small>Visible to client portal</small>
+          </label>
+          <label class="aud-opt selected" data-val="both">
+            <input type="radio" name="audience" value="both" checked>
+            <i class="fas fa-users"></i> Both
+            <small>Crew and Client</small>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Title *</label>
+        <input type="text" id="pTitle" placeholder="e.g., DG Circular No. 15/2025">
+      </div>
+
+      <div class="form-group">
+        <label>Description *</label>
+        <textarea id="pDescription" placeholder="Write the full post details here..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Attachments (Optional - Images, Videos, PDF)</label>
+
+        <label for="pFile" class="form-file-wrap" id="dropZone">
+          <i class="fas fa-cloud-upload-alt"></i>
+          <p>Click or drag &amp; drop to upload</p>
+          <p style="margin-top:4px;font-size:11px;color:#9ca3af;">Images &amp; PDF up to 10 MB each, Videos up to 100 MB each</p>
+          <input type="file" id="pFile" multiple accept=".pdf,image/*,video/*" onchange="onFilesSelected(event)">
+        </label>
+
+        <div id="existingLabel" class="pv-label" style="display:none;">Current attachments</div>
+        <div class="preview-grid" id="existingGrid"></div>
+
+        <div id="newLabel" class="pv-label" style="display:none;">New attachments</div>
+        <div class="preview-grid" id="newGrid"></div>
+
+        <div class="progress-wrap" id="progressWrap">
+          <div class="progress-bar"><div id="progressFill"></div></div>
+          <div class="progress-text" id="progressText">Uploading...</div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn-primary" style="background:#6b7280;" onclick="closeModal('postModal')">Cancel</button>
+        <button class="btn-primary" id="pSubmitBtn" onclick="submitPost()">
+          <i class="fas fa-paper-plane"></i> <span id="submitLabel">Post</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Image Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lb-close" onclick="closeLightbox()">&#10005;</button>
+  <img id="lightboxImg" src="" alt="">
+</div>
+
+<div class="toast" id="toast"><span id="toastMsg"></span></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "firebase/app": "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+    "firebase/firestore": "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js",
+    "firebase/storage": "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js"
+  }
+}
+</script>
+
+<script type="module">
+import { initializeApp } from "firebase/app";
+import {
+  getFirestore, collection, doc, query, onSnapshot,
+  addDoc, updateDoc, deleteDoc, serverTimestamp
+} from "firebase/firestore";
+import {
+  getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject
+} from "firebase/storage";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyChwh9-niheSqbdncSVqz38enFw5vFubL0",
+  authDomain: "crew-manegment.firebaseapp.com",
+  projectId: "crew-manegment",
+  storageBucket: "crew-manegment.firebasestorage.app",
+  messagingSenderId: "1010172513520",
+  appId: "1:1010172513520:web:c2fba22c74392f84df0635",
+  measurementRId: "G-RBM8MWSSNR"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const storage = getStorage(app);
+
+const MAX_IMG_DOC = 10 * 1024 * 1024;   // 10 MB
+const MAX_VIDEO   = 100 * 1024 * 1024;  // 100 MB
+
+let allNews = [];
+let audFilter = 'all';
+let newFiles = [];          // File objects chosen in the dialog
+let existingMedia = [];     // media already saved on the post (edit mode)
+let removedMedia = [];      // existing media the admin removed in edit mode
+let previewUrls = [];       // object URLs to revoke
+
+// ============================================================
+// MEDIA HELPERS
+// ============================================================
+function kindOf(type, name) {
+  const t = (type || '').toLowerCase();
+  const n = (name || '').toLowerCase();
+  if (t.startsWith('image/') || /\.(jpg|jpeg|png|gif|webp)$/.test(n)) return 'image';
+  if (t.startsWith('video/') || /\.(mp4|mov|webm|mkv|avi)$/.test(n)) return 'video';
+  return 'file';
+}
+
+// Old posts only have fileUrl/fileName/fileType. Convert them into a media array.
+function normalizeMedia(d) {
+  if (Array.isArray(d.media) && d.media.length) {
+    return d.media.map(m => ({
+      url: m.url, name: m.name || 'File', type: m.type || '',
+      kind: m.kind || kindOf(m.type, m.name)
+    }));
+  }
+  if (d.fileUrl) {
+    return [{
+      url: d.fileUrl, name: d.fileName || 'Document', type: d.fileType || '',
+      kind: kindOf(d.fileType, d.fileName)
+    }];
+  }
+  return [];
+}
+
+// Posts created before audience existed are treated as "both"
+function normalizeAudience(a) {
+  return (a === 'crew' || a === 'client' || a === 'both') ? a : 'both';
+}
+
+function audLabel(a) {
+  if (a === 'crew') return '<span class="aud-badge crew"><i class="fas fa-anchor"></i> Crew</span>';
+  if (a === 'client') return '<span class="aud-badge client"><i class="fas fa-building"></i> Client</span>';
+  return '<span class="aud-badge both"><i class="fas fa-users"></i> Crew + Client</span>';
+}
+
+// ============================================================
+// LOAD NEWS
+// ============================================================
+function loadNews() {
+  const ref = collection(db, 'news');
+  const q = query(ref);
+
+  onSnapshot(q, (snap) => {
+    const items = [];
+    for (const ds of snap.docs) {
+      const d = ds.data();
+      items.push({
+        id: ds.id,
+        title: d.title || 'Untitled',
+        description: d.description || '',
+        audience: normalizeAudience(d.audience),
+        media: normalizeMedia(d),
+        postedAt: d.postedAt?.toDate?.()?.toISOString() || d.postedAt || new Date().toISOString(),
+        editedAt: d.editedAt?.toDate?.()?.toISOString() || d.editedAt || null
+      });
+    }
+    items.sort((a, b) => new Date(b.postedAt) - new Date(a.postedAt));
+    allNews = items;
+    renderNews();
+  }, err => {
+    console.error('News error:', err);
+    document.getElementById('newsContent').innerHTML = `
+      <div class="empty-state">
+        <div class="icon"><i class="fas fa-triangle-exclamation"></i></div>
+        <h3>Error loading news</h3>
+        <p style="font-size:12px;margin-top:6px;">${escapeHtml(err.message)}</p>
+      </div>
+    `;
+  });
+}
+
+window.setAudFilter = function(a) {
+  audFilter = a;
+  document.querySelectorAll('.aud-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.aud === a);
+  });
+  renderNews();
+};
+
+// ============================================================
+// RENDER NEWS
+// ============================================================
+function renderMedia(media) {
+  if (!media.length) return '';
+  const visual = media.filter(m => m.kind === 'image' || m.kind === 'video');
+  const docs = media.filter(m => m.kind === 'file');
+
+  let html = '';
+  if (visual.length) {
+    html += '<div class="media-grid">' + visual.map(m => {
+      if (m.kind === 'image') {
+        return `<div class="media-item">
+          <img src="${escapeHtml(m.url)}" data-url="${escapeHtml(m.url)}" alt="${escapeHtml(m.name)}" loading="lazy" onclick="openLightbox(this.dataset.url)">
+          <span class="m-tag"><i class="fas fa-image"></i> Image</span>
+        </div>`;
+      }
+      return `<div class="media-item">
+        <video src="${escapeHtml(m.url)}" controls preload="metadata"></video>
+        <span class="m-tag"><i class="fas fa-video"></i> Video</span>
+      </div>`;
+    }).join('') + '</div>';
+  }
+  if (docs.length) {
+    html += '<div class="doc-row">' + docs.map(m => `
+      <a href="${escapeHtml(m.url)}" target="_blank" rel="noopener" class="file-link">
+        <i class="fas fa-file-pdf"></i> ${escapeHtml(m.name || 'View Document')}
+      </a>`).join('') + '</div>';
+  }
+  return html;
+}
+
+function renderNews() {
+  const container = document.getElementById('newsContent');
+  const search = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+
+  // counts for tabs
+  const counts = { all: allNews.length, crew: 0, client: 0, both: 0 };
+  allNews.forEach(n => counts[n.audience]++);
+  Object.keys(counts).forEach(k => {
+    const el = document.getElementById('cnt-' + k);
+    if (el) el.textContent = counts[k];
+  });
+
+  let items = allNews;
+  if (audFilter !== 'all') items = items.filter(n => n.audience === audFilter);
+  if (search) {
+    items = items.filter(n =>
+      n.title.toLowerCase().includes(search) ||
+      n.description.toLowerCase().includes(search)
+    );
+  }
+
+  if (items.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="icon"><i class="fas fa-bullhorn"></i></div>
+        <h3>${(search || audFilter !== 'all') ? 'No results found' : 'No posts yet'}</h3>
+        <p style="font-size:13px;margin-top:6px;">
+          ${(search || audFilter !== 'all') ? 'Try a different search or filter.' : 'Click "+ New Post" to publish the first one.'}
+        </p>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="news-list">
+      ${items.map(n => `
+        <div class="news-card">
+          <div class="nc-head">
+            <h3 class="nc-title">
+              ${escapeHtml(n.title)}
+              ${audLabel(n.audience)}
+              ${n.editedAt ? '<span class="edited-tag">Edited</span>' : ''}
+            </h3>
+            <span class="nc-date">
+              <i class="fas fa-calendar"></i> ${formatDateTime(n.postedAt)}
+              <span class="posted-ago">${timeAgo(n.postedAt) ? '&middot; ' + timeAgo(n.postedAt) : ''}</span>
+            </span>
+          </div>
+          <div class="nc-desc">${escapeHtml(n.description)}</div>
+          ${renderMedia(n.media)}
+          <div class="nc-foot">
+            <div>
+              ${n.media.length
+                ? `<span class="no-file"><i class="fas fa-paperclip"></i> ${n.media.length} attachment${n.media.length > 1 ? 's' : ''}</span>`
+                : '<span class="no-file"><i class="fas fa-ban"></i> No attachment</span>'}
+            </div>
+            <div class="nc-actions">
+              <button class="btn-edit" onclick="openEditModal('${n.id}')" title="Edit">
+                <i class="fas fa-pen"></i> Edit
+              </button>
+              <button class="btn-danger" onclick="deleteNews('${n.id}')" title="Delete">
+                <i class="fas fa-trash"></i> Delete
+              </button>
+            </div>
+          </div>
+          ${n.editedAt ? `<div style="font-size:10.5px;color:#9ca3af;margin-top:8px;font-style:italic;">Last edited: ${formatDateTime(n.editedAt)}</div>` : ''}
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+window.renderNews = renderNews;
+
+// ============================================================
+// AUDIENCE PICKER
+// ============================================================
+function setAudience(val) {
+  document.querySelectorAll('#audPicker .aud-opt').forEach(o => {
+    const on = o.dataset.val === val;
+    o.classList.toggle('selected', on);
+    o.querySelector('input').checked = on;
+  });
+}
+document.querySelectorAll('#audPicker .aud-opt').forEach(o => {
+  o.addEventListener('click', () => setAudience(o.dataset.val));
+});
+function getAudience() {
+  const c = document.querySelector('input[name="audience"]:checked');
+  return c ? c.value : 'both';
+}
+
+// ============================================================
+// PREVIEW RENDERING INSIDE MODAL
+// ============================================================
+function clearPreviewUrls() {
+  previewUrls.forEach(u => URL.revokeObjectURL(u));
+  previewUrls = [];
+}
+
+function renderPreviews() {
+  // existing
+  const exGrid = document.getElementById('existingGrid');
+  document.getElementById('existingLabel').style.display = existingMedia.length ? 'block' : 'none';
+  exGrid.innerHTML = existingMedia.map((m, i) => {
+    let inner;
+    if (m.kind === 'image') inner = `<img src="${escapeHtml(m.url)}" alt="">`;
+    else if (m.kind === 'video') inner = `<video src="${escapeHtml(m.url)}" muted preload="metadata"></video>`;
+    else inner = `<div class="pv-doc"><i class="fas fa-file-pdf"></i>${escapeHtml(m.name)}</div>`;
+    return `<div class="pv-item">${inner}
+      <span class="pv-badge">${m.kind}</span>
+      <button class="pv-x" title="Remove" onclick="removeExisting(${i})">&#10005;</button></div>`;
+  }).join('');
+
+  // new
+  clearPreviewUrls();
+  const nGrid = document.getElementById('newGrid');
+  document.getElementById('newLabel').style.display = newFiles.length ? 'block' : 'none';
+  nGrid.innerHTML = newFiles.map((f, i) => {
+    const k = kindOf(f.type, f.name);
+    let inner;
+    if (k === 'image' || k === 'video') {
+      const u = URL.createObjectURL(f);
+      previewUrls.push(u);
+      inner = k === 'image'
+        ? `<img src="${u}" alt="">`
+        : `<video src="${u}" muted preload="metadata"></video>`;
+    } else {
+      inner = `<div class="pv-doc"><i class="fas fa-file-pdf"></i>${escapeHtml(f.name)}</div>`;
+    }
+    return `<div class="pv-item">${inner}
+      <span class="pv-badge new">${k} &middot; ${(f.size/1024/1024).toFixed(1)} MB</span>
+      <button class="pv-x" title="Remove" onclick="removeNewFile(${i})">&#10005;</button></div>`;
+  }).join('');
+}
+
+window.removeExisting = function(i) {
+  const [m] = existingMedia.splice(i, 1);
+  if (m) removedMedia.push(m);
+  renderPreviews();
+};
+window.removeNewFile = function(i) {
+  newFiles.splice(i, 1);
+  renderPreviews();
+};
+
+function addFiles(fileList) {
+  const rejected = [];
+  Array.from(fileList).forEach(f => {
+    const k = kindOf(f.type, f.name);
+    if (k === 'file' && !/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') {
+      rejected.push(`${f.name} (unsupported type)`);
+      return;
+    }
+    const limit = k === 'video' ? MAX_VIDEO : MAX_IMG_DOC;
+    if (f.size > limit) {
+      rejected.push(`${f.name} (over ${limit/1024/1024} MB)`);
+      return;
+    }
+    newFiles.push(f);
+  });
+  if (rejected.length) showToast('Skipped: ' + rejected.join(', '), 'error');
+  renderPreviews();
+}
+
+window.onFilesSelected = function(e) {
+  addFiles(e.target.files);
+  e.target.value = '';
+};
+
+// drag & drop
+const dz = document.getElementById('dropZone');
+['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drag'); }));
+['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drag'); }));
+dz.addEventListener('drop', e => { if (e.dataTransfer?.files?.length) addFiles(e.dataTransfer.files); });
+
+// ============================================================
+// OPEN POST MODAL (New)
+// ============================================================
+window.openPostModal = function() {
+  document.getElementById('editId').value = '';
+  document.getElementById('pTitle').value = '';
+  document.getElementById('pDescription').value = '';
+  document.getElementById('modalTitle').textContent = 'New Post';
+  document.getElementById('submitLabel').textContent = 'Post';
+  setAudience('both');
+  newFiles = [];
+  existingMedia = [];
+  removedMedia = [];
+  hideProgress();
+  renderPreviews();
+  document.getElementById('postModal').classList.add('active');
+};
+
+// ============================================================
+// OPEN EDIT MODAL
+// ============================================================
+window.openEditModal = function(id) {
+  const n = allNews.find(x => x.id === id);
+  if (!n) { showToast('Post not found', 'error'); return; }
+
+  document.getElementById('editId').value = id;
+  document.getElementById('pTitle').value = n.title;
+  document.getElementById('pDescription').value = n.description;
+  document.getElementById('modalTitle').textContent = 'Edit Post';
+  document.getElementById('submitLabel').textContent = 'Save Changes';
+  setAudience(n.audience);
+  newFiles = [];
+  existingMedia = n.media.map(m => ({ ...m }));
+  removedMedia = [];
+  hideProgress();
+  renderPreviews();
+  document.getElementById('postModal').classList.add('active');
+};
+
+// ============================================================
+// UPLOAD WITH PROGRESS
+// ============================================================
+function showProgress(text, pct) {
+  document.getElementById('progressWrap').classList.add('show');
+  document.getElementById('progressText').textContent = text;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+function hideProgress() {
+  document.getElementById('progressWrap').classList.remove('show');
+  document.getElementById('progressFill').style.width = '0%';
+}
+
+function uploadOne(file, index, total) {
+  return new Promise((resolve, reject) => {
+    const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const sRef = storageRef(storage, `news/${Date.now()}_${index}_${safe}`);
+    const task = uploadBytesResumable(sRef, file, { contentType: file.type || undefined });
+    task.on('state_changed',
+      snap => {
+        const pct = snap.totalBytes ? Math.round(snap.bytesTransferred / snap.totalBytes * 100) : 0;
+        showProgress(`Uploading file ${index + 1} of ${total}: ${file.name} (${pct}%)`,
+          Math.round(((index + pct / 100) / total) * 100));
+      },
+      err => reject(err),
+      async () => {
+        try {
+          const url = await getDownloadURL(task.snapshot.ref);
+          resolve({
+            url,
+            name: file.name,
+            type: file.type || '',
+            kind: kindOf(file.type, file.name)
+          });
+        } catch (e) { reject(e); }
+      }
+    );
+  });
+}
+
+async function safeDeleteByUrl(url) {
+  try { await deleteObject(storageRef(storage, url)); } catch (e) { /* ignore */ }
+}
+
+// ============================================================
+// SUBMIT (CREATE or UPDATE)
+// ============================================================
+window.submitPost = async function() {
+  const title = document.getElementById('pTitle').value.trim();
+  const description = document.getElementById('pDescription').value.trim();
+  const editId = document.getElementById('editId').value;
+  const audience = getAudience();
+
+  if (!title || !description) {
+    showToast('Title and Description are required', 'error');
+    return;
+  }
+
+  const btn = document.getElementById('pSubmitBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+  try {
+    // 1) Upload all new files
+    const uploaded = [];
+    for (let i = 0; i < newFiles.length; i++) {
+      uploaded.push(await uploadOne(newFiles[i], i, newFiles.length));
+    }
+
+    // 2) Final media list = kept existing + newly uploaded
+    const finalMedia = [...existingMedia, ...uploaded].map(m => ({
+      url: m.url, name: m.name, type: m.type, kind: m.kind
+    }));
+
+    // Backward compatibility: keep old single-file fields so the
+    // Client Portal and Crew Dashboard keep working while they are updated.
+    const first = finalMedia[0];
+    const legacy = first
+      ? { fileUrl: first.url, fileName: first.name, fileType: first.type }
+      : { fileUrl: '', fileName: '', fileType: '' };
+
+    if (editId) {
+      await updateDoc(doc(db, 'news', editId), {
+        title,
+        description,
+        audience,
+        media: finalMedia,
+        ...legacy,
+        editedAt: serverTimestamp()
+      });
+      // delete removed files from storage after successful save
+      for (const m of removedMedia) await safeDeleteByUrl(m.url);
+      showToast('Post updated', 'success');
+    } else {
+      await addDoc(collection(db, 'news'), {
+        title,
+        description,
+        audience,
+        media: finalMedia,
+        ...legacy,
+        postedAt: serverTimestamp()
+      });
+      const label = audience === 'crew' ? 'Crew' : audience === 'client' ? 'Client' : 'Crew and Client';
+      showToast('Post published for ' + label, 'success');
+    }
+
+    closeModal('postModal');
+    newFiles = [];
+    existingMedia = [];
+    removedMedia = [];
+    hideProgress();
+  } catch (err) {
+    console.error(err);
+    showToast('Error: ' + err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-paper-plane"></i> <span id="submitLabel">' + (editId ? 'Save Changes' : 'Post') + '</span>';
+  }
+};
+
+// ============================================================
+// DELETE
+// ============================================================
+window.deleteNews = async function(id) {
+  if (!confirm('Delete this post permanently?')) return;
+  try {
+    const n = allNews.find(x => x.id === id);
+    await deleteDoc(doc(db, 'news', id));
+    if (n) for (const m of n.media) await safeDeleteByUrl(m.url);
+    showToast('Post deleted', 'success');
+  } catch (err) {
+    showToast('Error: ' + err.message, 'error');
+  }
+};
+
+// ============================================================
+// LIGHTBOX
+// ============================================================
+window.openLightbox = function(url) {
+  document.getElementById('lightboxImg').src = url;
+  document.getElementById('lightbox').classList.add('active');
+};
+window.closeLightbox = function() {
+  document.getElementById('lightbox').classList.remove('active');
+  document.getElementById('lightboxImg').src = '';
+};
+document.getElementById('lightbox').querySelector('img').addEventListener('click', e => e.stopPropagation());
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+// ============================================================
+// HELPERS
+// ============================================================
+window.closeModal = function(id) {
+  document.getElementById(id).classList.remove('active');
+  if (id === 'postModal') clearPreviewUrls();
+};
+document.querySelectorAll('.modal-backdrop').forEach(m => {
+  m.addEventListener('click', function(e) {
+    if (e.target === this) window.closeModal(this.id);
+  });
+});
+
+// Full date + time: "15 Jun 2025, 03:45 PM"
+function formatDateTime(dateStr) {
+  if (!dateStr) return '-';
+  try {
+    const d = new Date(dateStr);
+    const date = d.toLocaleDateString('en-IN', {
+      day: '2-digit', month: 'short', year: 'numeric'
+    });
+    const time = d.toLocaleTimeString('en-IN', {
+      hour: '2-digit', minute: '2-digit', hour12: true
+    });
+    return `${date}, ${time}`;
+  } catch { return dateStr; }
+}
+
+// Relative time: "just now", "5m ago", etc.
+function timeAgo(dateStr) {
+  if (!dateStr) return '';
+  const s = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000);
+  if (s < 60) return 'just now';
+  if (s < 3600) return Math.floor(s/60) + 'm ago';
+  if (s < 86400) return Math.floor(s/3600) + 'h ago';
+  if (s < 604800) return Math.floor(s/86400) + 'd ago';
+  return '';
+}
+
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]);
+}
+
+let toastTimer;
+function showToast(msg, type = 'info') {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 4000);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+loadNews();
+</script>
+</body>
+</html>

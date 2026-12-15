@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World Festival & Maritime Calendar</title>
+<style>
+:root{--bg:#eef3f5;--card:#fff;--ink:#12303f;--mute:#5b7482;--line:#d3dee4;--sea:#0e5a73;--brass:#b8891b;--sel:#12303f;--selt:#fff;--today:#b8891b;
+--n:#2c7a4b;--r:#8a4fb3;--c:#c4562a;--m:#0e6fa8;--i:#6b7b86}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1b24;--card:#122a37;--ink:#e6f0f4;--mute:#90a8b4;--line:#244050;--sea:#5cc0dc;--brass:#e2b440;--sel:#e2b440;--selt:#0b1b24;--today:#e2b440;
+--n:#5fc084;--r:#c79af0;--c:#f08a5c;--m:#5cb8f0;--i:#9db0bb}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;line-height:1.5}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.7rem;margin:0 0 4px}
+.sub{color:var(--mute);font-family:system-ui,sans-serif;font-size:.9rem;margin:0 0 16px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;font-family:system-ui,sans-serif}
+.bar label{font-size:.85rem;color:var(--mute)}
+input,select,button{font:inherit;font-family:system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 10px}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,.day:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+.months{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;font-family:system-ui,sans-serif}
+.months button{padding:5px 10px;font-size:.85rem}
+.months button.on{background:var(--sel);color:var(--selt);border-color:var(--sel)}
+.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.head h2{margin:0;font-size:1.4rem}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow{font:600 .75rem system-ui,sans-serif;color:var(--mute);text-align:center;padding:4px 0}
+.day{min-height:64px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 6px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:3px;font-family:system-ui,sans-serif}
+.day.blank{background:transparent;border:0;cursor:default}
+.day .num{font-size:.85rem;font-weight:600}
+.day.today{border-color:var(--today);border-width:2px}
+.day.sel{background:var(--sel);color:var(--selt);border-color:var(--sel)}
+.dots{display:flex;flex-wrap:wrap;gap:3px}
+.dot{width:8px;height:8px;border-radius:50%}
+.day .cnt{font-size:.68rem;color:var(--mute)}
+.day.sel .cnt{color:var(--selt)}
+.t-n{background:var(--n)}.t-r{background:var(--r)}.t-c{background:var(--c)}.t-m{background:var(--m)}.t-i{background:var(--i)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font:.8rem system-ui,sans-serif;color:var(--mute);margin:12px 0}
+.legend span{display:flex;align-items:center;gap:5px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:8px}
+.panel h3{margin:0 0 10px;font-size:1.15rem}
+.ev{padding:10px 0;border-top:1px solid var(--line)}
+.ev:first-of-type{border-top:0}
+.ev b{font-size:1.02rem}
+.tag{font:.72rem system-ui,sans-serif;color:var(--mute);margin-left:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font:.8rem system-ui,sans-serif;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.empty{color:var(--mute);font-family:system-ui,sans-serif}
+.list{margin-top:18px}
+.list h3{font-size:1.1rem}
+.li{display:grid;grid-template-columns:70px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer;font-family:system-ui,sans-serif;font-size:.92rem}
+.li .d{font-weight:600}
+.li small{color:var(--mute);display:block}
+.note{font:.78rem system-ui,sans-serif;color:var(--mute);margin-top:16px}
+@media(max-width:560px){.day{min-height:52px;padding:3px}.day .cnt{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>World Festival &amp; Maritime Calendar</h1>
+  <p class="sub">Pick a month or a date. Click any day to see which festivals fall on it and which countries celebrate.</p>
+
+  <div class="bar">
+    <label for="dp">Go to date</label>
+    <input type="date" id="dp">
+    <label for="yr">Year</label>
+    <select id="yr"></select>
+    <label for="flt">Show</label>
+    <select id="flt">
+      <option value="all">All festivals</option>
+      <option value="m">Maritime only</option>
+      <option value="n">National days</option>
+      <option value="r">Religious</option>
+      <option value="c">Cultural</option>
+      <option value="i">International days</option>
+    </select>
+    <button id="tdy">Today</button>
+  </div>
+
+  <div class="months" id="months"></div>
+
+  <div class="head">
+    <button id="prev" aria-label="Previous month">&lsaquo; Prev</button>
+    <h2 id="title"></h2>
+    <button id="next" aria-label="Next month">Next &rsaquo;</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="legend">
+    <span><i class="dot t-n"></i>National day</span>
+    <span><i class="dot t-r"></i>Religious</span>
+    <span><i class="dot t-c"></i>Cultural</span>
+    <span><i class="dot t-m"></i>Maritime</span>
+    <span><i class="dot t-i"></i>International</span>
+  </div>
+
+  <div class="panel" id="panel" aria-live="polite"></div>
+
+  <div class="list">
+    <h3 id="ltitle"></h3>
+    <div id="list"></div>
+  </div>
+
+  <p class="note">Fixed-date festivals repeat every year. Moving festivals (lunar, Easter-based and "last Thursday"-type days) are listed with their 2026 dates and appear only when the year is 2026; edit the MOVABLE list to add other years. Dates of Islamic and some Asian festivals can shift by a day with moon sighting.</p>
+</div>
+
+<script>
+// Fixed-date events: "month-day|Name|Countries (comma separated)|type"
+// types: n national, r religious, c cultural, m maritime, i international
+const FIXED = `
+1-1|New Year's Day|Worldwide|c
+1-6|Epiphany (Three Kings Day)|Spain,Italy,Poland,Greece,Argentina,Mexico|r
+1-7|Orthodox Christmas|Russia,Serbia,Ethiopia,Egypt,Belarus|r
+1-14|Makar Sankranti / Pongal|India,Sri Lanka,Nepal|c
+1-26|Republic Day|India|n
+1-26|Australia Day|Australia|n
+1-27|Holocaust Remembrance Day|United Nations,Worldwide|i
+2-4|Independence Day|Sri Lanka|n
+2-11|National Foundation Day|Japan|n
+2-14|Valentine's Day|Worldwide|c
+2-21|International Mother Language Day|Bangladesh,United Nations|i
+2-23|Defender of the Fatherland Day|Russia|n
+3-8|International Women's Day|Worldwide|i
+3-17|St Patrick's Day|Ireland,USA,Canada,UK|c
+3-21|Nowruz (Persian New Year)|Iran,Afghanistan,Azerbaijan,Tajikistan,Uzbekistan,Kurdistan|c
+3-22|World Water Day|United Nations|i
+3-25|Independence Day|Greece|n
+3-26|Independence Day|Bangladesh|n
+4-5|National Maritime Day|India|m
+4-13|Songkran (Water Festival)|Thailand,Laos,Cambodia,Myanmar|c
+4-14|Vaisakhi / Tamil &amp; Bengali New Year|India,Bangladesh,Sri Lanka|c
+4-22|Earth Day|Worldwide|i
+4-25|ANZAC Day|Australia,New Zealand|n
+4-25|Liberation Day|Italy|n
+4-25|Freedom Day|Portugal|n
+4-27|King's Day|Netherlands|n
+5-1|Labour Day / May Day|Most countries|n
+5-5|Cinco de Mayo|Mexico|c
+5-5|Children's Day|Japan,South Korea|c
+5-9|Victory Day|Russia,Belarus|n
+5-17|Constitution Day|Norway|n
+5-18|International Day of Women in Maritime|IMO,Worldwide|m
+5-22|National Maritime Day|USA|m
+5-25|Africa Day|African Union,Africa|i
+6-2|Republic Day|Italy|n
+6-5|World Environment Day|United Nations|i
+6-5|Intl Day against Illegal, Unreported &amp; Unregulated Fishing|United Nations,FAO members|m
+6-6|National Day|Sweden|n
+6-8|World Oceans Day|United Nations,Worldwide|m
+6-12|Independence Day|Philippines|n
+6-12|Russia Day|Russia|n
+6-19|Juneteenth|USA|n
+6-21|World Hydrography Day|IHO member states|m
+6-24|Fête nationale / Midsummer (St John's)|Canada (Quebec),Sweden,Finland,Denmark,Latvia,Estonia|c
+6-25|Day of the Seafarer|IMO,Worldwide (all maritime nations),Philippines,India,Ukraine|m
+7-1|Canada Day|Canada|n
+7-4|Independence Day|USA|n
+7-14|Bastille Day|France|n
+7-20|Independence Day|Colombia|n
+7-21|National Day|Belgium|n
+8-1|Swiss National Day|Switzerland|n
+8-9|National Day|Singapore|n
+8-15|Independence Day|India|n
+8-15|Assumption Day|Italy,France,Spain,Austria,Poland|r
+8-15|Liberation Day|South Korea|n
+8-17|Independence Day|Indonesia|n
+8-20|Maritime Labour Convention (MLC 2006) anniversary|ILO/IMO,Seafarers worldwide|m
+8-31|Merdeka (Independence Day)|Malaysia|n
+9-7|Independence Day|Brazil|n
+9-16|Independence Day|Mexico|n
+9-18|Fiestas Patrias|Chile|n
+9-21|International Day of Peace|United Nations|i
+10-1|National Day|China|n
+10-2|Gandhi Jayanti|India|n
+10-3|German Unity Day|Germany|n
+10-12|Hispanic Day / Columbus Day|Spain,USA,Latin America|n
+10-26|National Day|Austria|n
+10-29|Republic Day|Turkey|n
+10-31|Halloween|USA,Canada,UK,Ireland|c
+11-1|All Saints' Day|Italy,Spain,France,Poland,Philippines|r
+11-2|Day of the Dead|Mexico|c
+11-5|Guy Fawkes Night|UK|c
+11-5|World Tsunami Awareness Day|United Nations,Japan,Coastal nations|m
+11-11|Remembrance / Veterans Day|UK,USA,Canada,France,Australia|n
+11-21|World Fisheries Day|Worldwide (fishing nations)|m
+11-30|St Andrew's Day|Scotland,Romania|n
+12-2|National Day|UAE|n
+12-4|Navy Day|India|m
+12-6|Independence Day|Finland|n
+12-10|Human Rights Day|United Nations|i
+12-12|Jamhuri Day|Kenya|n
+12-16|Victory Day|Bangladesh|n
+12-24|Christmas Eve|Most Christian countries|r
+12-25|Christmas Day|Most countries|r
+12-26|Boxing Day|UK,Canada,Australia,New Zealand|c
+12-31|New Year's Eve|Worldwide|c
+2-1|Indian Coast Guard Day|India|m
+2-2|World Wetlands Day (coastal &amp; marine wetlands)|United Nations,Worldwide|m
+3-17|IMO anniversary (Convention in force 1958)|IMO member states|m
+4-15|Titanic Remembrance Day|UK,USA,Ireland,Canada|m
+4-23|PLA Navy Day|China|m
+7-10|National Fish Farmers' Day|India|m
+7-25|World Drowning Prevention Day|United Nations,Worldwide|m
+7-26|Intl Day for Conservation of the Mangrove Ecosystem|UNESCO,Coastal nations|m
+8-4|Coast Guard Day|USA|m
+9-3|Merchant Navy Day|UK,Canada|m
+9-8|Pakistan Navy Day|Pakistan|m
+10-13|US Navy Birthday|USA|m
+10-21|Trafalgar Day|UK,Royal Navy communities|m
+12-9|Navy Day|Sri Lanka|m
+12-26|Indian Ocean Tsunami Remembrance Day|Indonesia,Sri Lanka,India,Thailand|m
+`;
+// Moving festivals with 2026 dates: "year-month-day|Name|Countries|type"
+const MOVABLE = `
+2026-2-17|Chinese New Year (Lunar New Year)|China,Singapore,Malaysia,Vietnam,Taiwan,South Korea|c
+2026-2-18|Ramadan begins (approx.)|Muslim-majority countries|r
+2026-3-4|Holi|India,Nepal,Mauritius,Trinidad &amp; Tobago|c
+2026-3-20|Eid al-Fitr (approx.)|Muslim-majority countries|r
+2026-4-3|Good Friday|Most Christian countries|r
+2026-4-5|Easter Sunday|Most Christian countries|r
+2026-5-1|Buddha Purnima (Vesak)|India,Sri Lanka,Nepal,Thailand|r
+2026-5-27|Eid al-Adha (approx.)|Muslim-majority countries|r
+2026-7-12|Sea Sunday|Catholic &amp; Anglican maritime communities worldwide|m
+2026-7-26|Navy Day (last Sunday of July)|Russia|m
+2026-8-26|Onam|India (Kerala)|c
+2026-8-28|Raksha Bandhan|India,Nepal|c
+2026-9-4|Janmashtami|India,Nepal,Bangladesh|r
+2026-9-11|Rosh Hashanah|Israel,Jewish communities worldwide|r
+2026-9-14|Ganesh Chaturthi|India (esp. Maharashtra)|r
+2026-9-19|International Coastal Cleanup Day|Worldwide|m
+2026-9-20|Yom Kippur|Israel,Jewish communities worldwide|r
+2026-9-24|World Maritime Day (last Thursday of Sept)|IMO,All maritime nations|m
+2026-9-25|Mid-Autumn Festival|China,Vietnam,Taiwan,Singapore,South Korea (Chuseok)|c
+2026-10-20|Dussehra (Vijayadashami)|India,Nepal,Bangladesh|r
+2026-11-8|Diwali (Deepavali)|India,Nepal,Sri Lanka,Singapore,Malaysia,Fiji|r
+2026-11-26|Thanksgiving|USA|n
+2026-12-4|Hanukkah begins|Israel,Jewish communities worldwide|r
+2026-7-20|Marine Day (Umi no Hi, third Monday of July)|Japan|m
+2026-8-15|Intl Lighthouse &amp; Lightship Weekend begins (third weekend of Aug)|Worldwide|m
+`;
+const TYPES={n:'National day',r:'Religious',c:'Cultural',m:'Maritime',i:'International'};
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+const fixed=FIXED.trim().split('\n').map(l=>{const [md,name,co,t]=l.split('|');const [m,d]=md.split('-').map(Number);return{m,d,name,co:co.split(','),t}});
+const movable=MOVABLE.trim().split('\n').map(l=>{const [ymd,name,co,t]=l.split('|');const [y,m,d]=ymd.split('-').map(Number);return{y,m,d,name,co:co.split(','),t,mv:true}});
+
+const now=new Date();
+let Y=now.getFullYear(),M=now.getMonth()+1,D=now.getDate();
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+
+function eventsOn(y,m,d){
+  const f=$('flt').value;
+  return fixed.filter(e=>e.m===m&&e.d===d).concat(movable.filter(e=>e.y===y&&e.m===m&&e.d===d))
+    .filter(e=>f==='all'||e.t===f);
+}
+
+function build(){
+  const yr=$('yr');
+  for(let y=now.getFullYear()-2;y<=now.getFullYear()+5;y++){const o=document.createElement('option');o.value=y;o.textContent=y;yr.appendChild(o)}
+  const mb=$('months');
+  MONTHS.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n.slice(0,3);b.onclick=()=>{M=i+1;D=1;render()};b.dataset.m=i+1;mb.appendChild(b)});
+}
+
+function render(){
+  $('yr').value=Y;
+  document.querySelectorAll('#months button').forEach(b=>b.classList.toggle('on',+b.dataset.m===M));
+  $('title').textContent=MONTHS[M-1]+' '+Y;
+  $('dp').value=Y+'-'+pad(M)+'-'+pad(D);
+  const first=new Date(Y,M-1,1).getDay(),days=new Date(Y,M,0).getDate();
+  if(D>days)D=days;
+  const g=$('grid');g.innerHTML='';
+  DOW.forEach(d=>{const e=document.createElement('div');e.className='dow';e.textContent=d;g.appendChild(e)});
+  for(let i=0;i<first;i++){const e=document.createElement('div');e.className='day blank';g.appendChild(e)}
+  for(let d=1;d<=days;d++){
+    const ev=eventsOn(Y,M,d);
+    const b=document.createElement('button');
+    b.className='day'+(d===D?' sel':'')+(Y===now.getFullYear()&&M===now.getMonth()+1&&d===now.getDate()?' today':'');
+    const types=[...new Set(ev.map(e=>e.t))];
+    b.innerHTML='<span class="num">'+d+'</span><span class="dots">'+types.map(t=>'<i class="dot t-'+t+'"></i>').join('')+'</span>'+(ev.length?'<span class="cnt">'+ev.length+' event'+(ev.length>1?'s':'')+'</span>':'');
+    b.setAttribute('aria-label',MONTHS[M-1]+' '+d+', '+ev.length+' events');
+    b.onclick=()=>{D=d;render()};
+    g.appendChild(b);
+  }
+  showDay();showList();
+}
+
+function showDay(){
+  const ev=eventsOn(Y,M,D);
+  const wd=new Date(Y,M-1,D).toLocaleDateString('en-US',{weekday:'long'});
+  let h='<h3>'+wd+', '+D+' '+MONTHS[M-1]+' '+Y+'</h3>';
+  if(!ev.length)h+='<p class="empty">No listed festivals on this date. Pick a day with a coloured dot.</p>';
+  ev.forEach(e=>{
+    h+='<div class="ev"><b>'+e.name+'</b><span class="tag">'+TYPES[e.t]+'</span><div class="chips">'+e.co.map(c=>'<span class="chip">'+c+'</span>').join('')+'</div></div>';
+  });
+  $('panel').innerHTML=h;
+}
+
+function showList(){
+  $('ltitle').textContent='All festivals in '+MONTHS[M-1]+' '+Y;
+  const days=new Date(Y,M,0).getDate();let h='';
+  for(let d=1;d<=days;d++)eventsOn(Y,M,d).forEach(e=>{
+    h+='<div class="li" data-d="'+d+'"><span class="d">'+d+' '+MONTHS[M-1].slice(0,3)+'</span><span><i class="dot t-'+e.t+'" style="display:inline-block;margin-right:6px"></i>'+e.name+'<small>'+e.co.join(', ')+'</small></span></div>';
+  });
+  $('list').innerHTML=h||'<p class="empty">Nothing listed for this month with the current filter.</p>';
+  document.querySelectorAll('.li').forEach(el=>el.onclick=()=>{D=+el.dataset.d;render();window.scrollTo({top:0,behavior:'smooth'})});
+}
+
+function shift(n){M+=n;if(M<1){M=12;Y--}if(M>12){M=1;Y++}D=1;
+  if(!$('yr').querySelector('option[value="'+Y+'"]')){const o=document.createElement('option');o.value=Y;o.textContent=Y;$('yr').appendChild(o)}
+  render()}
+
+build();
+$('prev').onclick=()=>shift(-1);
+$('next').onclick=()=>shift(1);
+$('yr').onchange=e=>{Y=+e.target.value;render()};
+$('flt').onchange=render;
+$('tdy').onclick=()=>{Y=now.getFullYear();M=now.getMonth()+1;D=now.getDate();render()};
+$('dp').onchange=e=>{if(!e.target.value)return;const [y,m,d]=e.target.value.split('-').map(Number);Y=y;M=m;D=d;
+  if(!$('yr').querySelector('option[value="'+Y+'"]')){const o=document.createElement('option');o.value=Y;o.textContent=Y;$('yr').appendChild(o)}
+  render()};
+render();
+</script>
+</body>
+</html>
