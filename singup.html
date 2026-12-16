@@ -794,7 +794,7 @@
     const fullName = [f.firstName, f.middleName, f.surname].filter(Boolean).join(' ');
     return {
       userId: uid,
-      applicationId: existing.applicationId || ('GM-' + uid.substring(0, 8).toUpperCase()),
+      applicationId: existing.applicationId || ( uid.substring(0, 8).toUpperCase()),
       firstName: f.firstName,
       middleName: f.middleName || '',
       surname: f.surname,
@@ -1461,7 +1461,7 @@ GoodMore Maritime Team`
         d.email || user.email || createdUserEmail,
         fullName,
         d.firstName || fd.firstName || fullName,
-        d.applicationId || ('GM-' + user.uid.substring(0, 8).toUpperCase())
+        d.applicationId || ( user.uid.substring(0, 8).toUpperCase())
       );
     }
 
